@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Yomu
+GenericName=EPUB Reader
+GenericName[vi]=Trình đọc sách EPUB
+Comment=Read EPUB books and sync your progress with Google Drive
+Comment[vi]=Đọc sách EPUB và đồng bộ tiến trình đọc qua Google Drive
+Exec=yomu %F
+Icon=@YOMU_APP_ID@
+Terminal=false
+Categories=Office;Viewer;Literature;Qt;KDE;
+MimeType=application/epub+zip;
+Keywords=ebook;epub;reader;book;library;sách;đọc;
+StartupNotify=true
+StartupWMClass=yomu
+SingleMainWindow=true

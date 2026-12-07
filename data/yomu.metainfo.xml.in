@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@YOMU_APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Yomu</name>
+  <summary>Read EPUB books and sync your progress with Google Drive</summary>
+  <summary xml:lang="vi">Đọc sách EPUB và đồng bộ tiến trình đọc qua Google Drive</summary>
+  <description>
+    <p>Yomu is a calm, modern EPUB reader for KDE Plasma and GNOME.</p>
+    <ul>
+      <li>Keep your library in a Google Drive folder — yours or one shared with you</li>
+      <li>Reading position, bookmarks and highlights sync across devices</li>
+      <li>Themes, any installed font, adjustable size, spacing and margins</li>
+      <li>Highlights in five colors with notes, full-text search without accents</li>
+      <li>English and Vietnamese interface</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">@YOMU_APP_ID@.desktop</launchable>
+  <provides>
+    <binary>yomu</binary>
+    <mediatype>application/epub+zip</mediatype>
+  </provides>
+  <categories>
+    <category>Office</category>
+    <category>Viewer</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@PROJECT_VERSION@" date="2026-12-07"/>
+  </releases>
+</component>

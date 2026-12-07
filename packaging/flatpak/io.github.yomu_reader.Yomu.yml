@@ -1,0 +1,65 @@
+app-id: io.github.yomu_reader.Yomu
+runtime: org.kde.Platform
+runtime-version: '6.10'
+sdk: org.kde.Sdk
+base: io.qt.qtwebengine.BaseApp
+base-version: '6.10'
+command: yomu
+
+finish-args:
+  - --share=ipc
+  - --share=network                 # Google Drive
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --talk-name=org.freedesktop.secrets   # refresh token in GNOME Keyring / KWallet
+  - --talk-name=org.kde.kwalletd6
+  - --env=QTWEBENGINEPROCESS_PATH=/app/bin/QtWebEngineProcess
+
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /mkspecs
+
+modules:
+  - name: qtkeychain
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_WITH_QT6=ON
+      - -DBUILD_TRANSLATIONS=OFF
+      - -DBUILD_TEST_APPLICATION=OFF
+      - -DLIBSECRET_SUPPORT=ON
+    sources:
+      - type: git
+        url: https://github.com/frankosterfeld/qtkeychain.git
+        tag: 0.18.0
+        commit: e86bc3cbb50b172be61ed857803a372412b6ad85
+
+  - name: yomu
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DYOMU_BUILD_TESTS=ON
+      # Optionally bake in a Google OAuth client (Desktop app type):
+      # - -DYOMU_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+      # - -DYOMU_GOOGLE_CLIENT_SECRET=xxxx
+    run-tests: true
+    build-options:
+      test-args:
+        - --env=QT_QPA_PLATFORM=offscreen
+        - --env=LC_ALL=C.UTF-8
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build-deb
+          - build-flatpak
+          - .flatpak-builder
+          - repo
+          - dist

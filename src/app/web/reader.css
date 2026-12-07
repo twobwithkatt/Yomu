@@ -1,0 +1,65 @@
+/* Base reader stylesheet, injected before the user stylesheet.
+   Pagination itself is applied by reader.js (it needs the viewport size). */
+
+html {
+    visibility: hidden; /* revealed once positioned, avoids a flash of page 1 */
+    -webkit-text-size-adjust: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+}
+
+html.yomu-ready { visibility: visible; }
+
+::-webkit-scrollbar { display: none; }
+
+body {
+    widows: 2;
+    orphans: 2;
+    overflow-wrap: break-word;
+}
+
+img, svg, video, figure, table {
+    break-inside: avoid;
+}
+
+img, svg, video {
+    max-width: 100% !important;
+    height: auto;
+    object-fit: contain;
+    box-sizing: border-box;
+}
+
+pre {
+    white-space: pre-wrap !important;
+}
+
+a {
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.15em;
+}
+
+.yomu-hl {
+    border-radius: 0.18em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+    color: inherit !important;
+}
+.yomu-hl[data-color="yellow"] { background-color: rgba(255, 204, 0, var(--yomu-hl-alpha, 0.45)) !important; }
+.yomu-hl[data-color="green"]  { background-color: rgba(52, 199, 89, var(--yomu-hl-alpha, 0.45)) !important; }
+.yomu-hl[data-color="blue"]   { background-color: rgba(10, 132, 255, var(--yomu-hl-alpha, 0.40)) !important; }
+.yomu-hl[data-color="pink"]   { background-color: rgba(255, 55, 135, var(--yomu-hl-alpha, 0.38)) !important; }
+.yomu-hl[data-color="purple"] { background-color: rgba(175, 82, 222, var(--yomu-hl-alpha, 0.38)) !important; }
+.yomu-hl[data-note="1"] { text-decoration: underline dotted 0.08em; text-underline-offset: 0.2em; }
+
+.yomu-flash {
+    animation: yomu-flash 1.6s ease-out 1;
+}
+@keyframes yomu-flash {
+    0%, 30% { background-color: rgba(255, 204, 0, 0.55); }
+    100% { background-color: transparent; }
+}
+
+#yomu-end { display: inline-block; width: 1px; height: 1px; }
