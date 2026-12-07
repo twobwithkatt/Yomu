@@ -1,14 +1,14 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
 import Yomu
 import Yomu.Core
 
 // Context menu for a book.
-Menu {
+QQC2.Menu {
     id: menu
     property string bookKey
     property var info: ({})
-    signal openBook(string key)
 
     function popupFor(item, key, x, y) {
         bookKey = key
@@ -16,48 +16,46 @@ Menu {
         popup(item, x, y)
     }
 
-    MenuItem {
+    QQC2.MenuItem {
         text: menu.info.downloaded ? qsTr("Open") : qsTr("Download and Open")
-        onTriggered: menu.openBook(menu.bookKey)
+        icon.source: Theme.icon("book-open")
+        onTriggered: applicationWindow().openBook(menu.bookKey)
     }
-    MenuItem {
+    QQC2.MenuItem {
         text: qsTr("Download")
-        visible: !menu.info.downloaded && menu.info.source === "drive" ? true : false
+        icon.source: Theme.icon("cloud-download")
+        visible: menu.info.downloaded !== true && menu.info.source === "drive"
         height: visible ? implicitHeight : 0
         onTriggered: App.library.download(menu.bookKey)
     }
-    MenuSeparator {}
-    MenuItem {
+    QQC2.MenuSeparator {}
+    QQC2.MenuItem {
         text: menu.info.status === "finished" ? qsTr("Mark as Unfinished") : qsTr("Mark as Finished")
+        icon.source: Theme.icon("check-circle")
         onTriggered: App.library.setFinished(menu.bookKey, menu.info.status !== "finished")
     }
-    MenuSeparator {}
-    MenuItem {
+    QQC2.MenuSeparator {}
+    QQC2.MenuItem {
         text: qsTr("Remove Download")
-        visible: menu.info.downloaded && menu.info.source === "drive" ? true : false
+        icon.source: Theme.icon("trash")
+        visible: menu.info.downloaded === true && menu.info.source === "drive"
         height: visible ? implicitHeight : 0
         onTriggered: App.library.removeDownload(menu.bookKey)
     }
-    MenuItem {
+    QQC2.MenuItem {
         text: qsTr("Remove from Library")
-        visible: menu.info.source === "local" ? true : false
+        icon.source: Theme.icon("trash")
+        visible: menu.info.source === "local"
         height: visible ? implicitHeight : 0
         onTriggered: confirmRemove.open()
     }
 
-    Dialog {
+    Kirigami.PromptDialog {
         id: confirmRemove
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
+        parent: QQC2.Overlay.overlay
         title: qsTr("Remove “%1”?").arg(menu.info.title || "")
-        standardButtons: Dialog.Cancel | Dialog.Ok
-        Label {
-            text: qsTr("The book file is deleted from this computer. Bookmarks and highlights that were synced stay in your Google Drive.")
-            wrapMode: Text.Wrap
-            width: 360
-            color: Theme.secondaryText
-        }
+        subtitle: qsTr("The book file is deleted from this computer. Bookmarks and highlights that were synced stay in your Google Drive.")
+        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
         onAccepted: App.library.removeBook(menu.bookKey)
     }
 }

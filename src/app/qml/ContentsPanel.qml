@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Yomu
 import Yomu.Core
 
@@ -16,15 +17,22 @@ Drawer {
     height: parent.height
     edge: Qt.LeftEdge
     modal: true
+    // Native controls inside follow the reading theme.
+    Kirigami.Theme.inherit: false
+    Kirigami.Theme.colorSet: Kirigami.Theme.View
+    Kirigami.Theme.backgroundColor: drawer.panelColor
+    Kirigami.Theme.alternateBackgroundColor: Qt.tint(drawer.panelColor, Qt.rgba(drawer.inkColor.r, drawer.inkColor.g, drawer.inkColor.b, 0.06))
+    Kirigami.Theme.textColor: drawer.inkColor
+    Kirigami.Theme.disabledTextColor: Qt.rgba(drawer.inkColor.r, drawer.inkColor.g, drawer.inkColor.b, 0.6)
     dim: true
     padding: 0
 
     readonly property color panelColor: darkPage ? Qt.lighter(pageColor, 1.25) : Qt.darker(pageColor, 1.025)
     readonly property color rowHover: darkPage ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.045)
-    readonly property color rowSelected: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
+    readonly property color rowSelected: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.16)
 
     background: Rectangle { color: drawer.panelColor }
-    Overlay.modal: Rectangle { color: Theme.scrim }
+    Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.3) }
 
     onOpened: {
         if (tabs.currentIndex === 0 && drawer.session.currentTocIndex >= 0)
@@ -96,7 +104,7 @@ Drawer {
                     contentItem: Label {
                         text: parent.text
                         horizontalAlignment: Text.AlignHCenter
-                        color: tabs.currentIndex === index ? Theme.accent : drawer.mutedInk
+                        color: tabs.currentIndex === index ? Kirigami.Theme.highlightColor : drawer.mutedInk
                         font.weight: tabs.currentIndex === index ? Font.Bold : Font.Normal
                     }
                     background: Rectangle {
@@ -107,7 +115,7 @@ Drawer {
                             width: parent.width * 0.6
                             height: 2
                             radius: 1
-                            color: Theme.accent
+                            color: Kirigami.Theme.highlightColor
                             visible: tabs.currentIndex === index
                         }
                     }
@@ -143,7 +151,7 @@ Drawer {
                         Label {
                             Layout.fillWidth: true
                             text: modelData.title || qsTr("Section %1").arg(index + 1)
-                            color: index === drawer.session.currentTocIndex ? Theme.accent : drawer.inkColor
+                            color: index === drawer.session.currentTocIndex ? Kirigami.Theme.highlightColor : drawer.inkColor
                             font.weight: modelData.depth === 0 ? Font.DemiBold : Font.Normal
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
@@ -212,13 +220,13 @@ Drawer {
                         }
                     }
                 }
-                EmptyState {
+                Kirigami.PlaceholderMessage {
                     anchors.centerIn: parent
-                    width: parent.width - 48
+                    width: parent.width - Kirigami.Units.gridUnit * 2
                     visible: bookmarkList.count === 0
-                    iconName: "bookmark"
-                    title: qsTr("No bookmarks")
-                    text: qsTr("Press Ctrl+D or the bookmark button to mark a page.")
+                    icon.source: Theme.icon("bookmark")
+                    text: qsTr("No bookmarks")
+                    explanation: qsTr("Press Ctrl+D or the bookmark button to mark a page.")
                 }
             }
 
@@ -294,13 +302,13 @@ Drawer {
                         }
                     }
                 }
-                EmptyState {
+                Kirigami.PlaceholderMessage {
                     anchors.centerIn: parent
-                    width: parent.width - 48
+                    width: parent.width - Kirigami.Units.gridUnit * 2
                     visible: hlList.count === 0
-                    iconName: "highlighter"
-                    title: qsTr("No highlights")
-                    text: qsTr("Select text in the book to highlight it or add a note.")
+                    icon.source: Theme.icon("highlighter")
+                    text: qsTr("No highlights")
+                    explanation: qsTr("Select text in the book to highlight it or add a note.")
                 }
             }
         }

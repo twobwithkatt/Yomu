@@ -1,6 +1,6 @@
 # Yomu — an EPUB reader for Linux
 
-Yomu is a modern EPUB reader written in **C++ / Qt 6 (QML + Qt WebEngine)** with an Apple Books–inspired interface. It runs natively on **KDE Plasma** (using the Breeze style when available) and **GNOME**.
+Yomu is a modern EPUB reader written in **C++ / Qt 6** with a **Kirigami** (KDE Frameworks 6) interface and a Qt WebEngine page renderer, inspired by Apple Books. It looks native on **KDE Plasma 6** (Breeze style, Plasma color scheme and accent) and runs on **GNOME** and other desktops too.
 
 - Your library lives in **a Google Drive folder** — your own or one shared with you. Books are downloaded for offline reading.
 - **Reading progress, bookmarks, highlights and notes sync** through a private app folder in your Drive (`appDataFolder`), so you can pick up on another computer exactly where you left off. If another device read further, Yomu offers to jump there.
@@ -9,9 +9,23 @@ Yomu is a modern EPUB reader written in **C++ / Qt 6 (QML + Qt WebEngine)** with
 - Import local EPUB files (drag & drop or "Open with Yomu"); filter and sort the library.
 - **English / Vietnamese** interface, switchable at runtime in Settings.
 
+## Compatibility
+
+| Platform | Package | Status |
+|---|---|---|
+| Ubuntu / Kubuntu **26.04 LTS** and newer | `.deb` (system Qt 6.10, KF 6.24) | Supported |
+| KDE neon, Fedora KDE, Arch, openSUSE Tumbleweed, Debian 13 | Flatpak, or build from source | Supported |
+| Ubuntu / Kubuntu **24.04 LTS**, Debian 12 and older | **Flatpak** | Flatpak only — the system Qt (6.4 or older) is too old for Kirigami 6 |
+| Any desktop: KDE Plasma 6, GNOME, Xfce, … | Flatpak | Breeze style everywhere; native Plasma colors and accent on Plasma |
+
+Build requirements (from source): Qt ≥ 6.8 (Core, Gui, Widgets, Network, Sql, Svg, Qml, Quick, QuickControls2, WebEngineQuick, WebChannel),
+KDE Frameworks ≥ 6.0 (Kirigami, ColorScheme, IconThemes), Kirigami Addons ≥ 1.0 (FormCard, Delegates, Components), zlib;
+QtKeychain (optional, recommended). The core library and its unit tests build with Qt ≥ 6.4.
+Tested with Qt 6.10 / KDE Frameworks 6.24 / Kirigami Addons 1.11 (Ubuntu 26.04) and the KDE 6.10 Flatpak runtime.
+
 ## Install
 
-### Ubuntu 24.04 (.deb, uses the system Qt 6.4)
+### Ubuntu / Kubuntu 26.04 LTS (.deb)
 
 Download the `.deb` from [Releases](https://github.com/twobwithkatt/Yomu/releases) (the `nightly` pre-release is built from every push to `main`), then:
 
@@ -19,17 +33,15 @@ Download the `.deb` from [Releases](https://github.com/twobwithkatt/Yomu/release
 sudo apt install ./yomu_*_amd64.deb
 ```
 
-### Flatpak (any distribution, KDE 6.10 runtime)
+### Flatpak (any distribution, including Ubuntu 24.04)
 
-The recommended build for **KDE Plasma 6**: it ships the KDE runtime, so controls use the native Breeze style and follow your Plasma color scheme, and tokens go to KWallet. Download `yomu.flatpak` from [Releases](https://github.com/twobwithkatt/Yomu/releases), then:
+Uses the KDE 6.10 runtime: Breeze controls, your Plasma color scheme on Plasma, tokens in KWallet / GNOME Keyring.
+Download `yomu.flatpak` from [Releases](https://github.com/twobwithkatt/Yomu/releases), then:
 
 ```bash
 flatpak install --user yomu.flatpak
 flatpak run io.github.yomu_reader.Yomu
 ```
-
-> Ubuntu/Kubuntu 24.04 still ship Plasma 5, so the native `.deb` uses the Fusion style there.
-> Native builds on Plasma 6 distributions pick Breeze automatically when `org.kde.desktop` (qqc2-desktop-style) is installed.
 
 ## Connect Google Drive
 
@@ -72,11 +84,11 @@ It never writes to or deletes anything in your book folder. The refresh token is
 ## Building from source
 
 ```bash
-scripts/build-deb.sh       # Docker ubuntu:24.04 → build, run tests, package dist/*.deb
+scripts/build-deb.sh       # Docker ubuntu:26.04 → build, run tests, package dist/*.deb
 scripts/build-flatpak.sh   # flatpak-builder (KDE 6.10) → build, run tests in the sandbox, dist/yomu.flatpak
 ```
 
-Direct build (Qt ≥ 6.4: Quick, QuickControls2, WebEngineQuick, WebChannel, Sql, Svg, Qt5Compat; zlib; QtKeychain optional):
+Direct build (see the requirements under [Compatibility](#compatibility)):
 
 ```bash
 cmake -S . -B build -G Ninja && ninja -C build && (cd build && ctest)
@@ -97,8 +109,9 @@ src/core/            core library (no QML/WebEngine dependency), unit tested
   auth/              GoogleAuth: OAuth 2.0 loopback redirect + PKCE, TokenStore
   reader/            ReaderStyle (theme → CSS), ChapterDocument, ContentRegistry (yomu:// scheme)
   app/               AppSettings, LibraryModel/Proxy, LibraryService, SyncService, ReaderSession
-src/app/             main, AppController, SchemeHandler (WebEngine), LanguageManager, KeychainTokenStore
-  qml/               user interface (theme, library, reader, settings…)
+src/app/             main, AppController, SchemeHandler (WebEngine), LanguageManager, ColorSchemeController, KeychainTokenStore
+  qml/               Kirigami user interface (sidebar, library, reader, FormCard settings…)
+  colors/            Yomu Light / Dark color schemes (Breeze-based) for non-Plasma desktops
   web/               reader.js / reader.css running inside the book page (column pagination, highlights, selection)
   i18n/              vi.json, en.json
 tests/               QtTest — 20 suites (ctest)

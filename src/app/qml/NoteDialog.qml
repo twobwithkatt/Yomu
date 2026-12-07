@@ -1,39 +1,23 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Yomu
 import Yomu.Core
 
 // Add or edit the note attached to a highlight.
-Dialog {
+Kirigami.Dialog {
     id: dialog
     property ReaderSession session
     property string highlightId: ""
     property string quote: ""
     property string color: "yellow"
-    property var pendingSelection: null
 
-    parent: Overlay.overlay
-    anchors.centerIn: parent
-    width: Math.min(480, parent.width - 48)
-    modal: true
-    padding: 20
+    parent: QQC2.Overlay.overlay
     title: highlightId !== "" ? qsTr("Edit Note") : qsTr("Add Note")
-
-    background: Rectangle {
-        radius: Theme.radiusLarge
-        color: Theme.elevated
-        border.width: Theme.dark ? 1 : 0
-        border.color: Theme.separator
-    }
-    header: Label {
-        text: dialog.title
-        padding: 20
-        bottomPadding: 0
-        font.pointSize: Theme.fontSize * 1.3
-        font.weight: Font.Bold
-        color: Theme.text
-    }
+    preferredWidth: Kirigami.Units.gridUnit * 26
+    padding: Kirigami.Units.largeSpacing
+    standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
 
     function edit(id) {
         const hl = session.highlight(id)
@@ -62,49 +46,35 @@ Dialog {
     }
     onRejected: if (highlightId === "") session.clearSelection()
 
-    contentItem: ColumnLayout {
-        spacing: 14
+    ColumnLayout {
+        spacing: Kirigami.Units.largeSpacing
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Kirigami.Units.largeSpacing
             Rectangle {
                 Layout.preferredWidth: 4
                 Layout.fillHeight: true
                 radius: 2
                 color: Theme.highlightColors[dialog.color] || Theme.highlightColors.yellow
             }
-            Label {
+            QQC2.Label {
                 Layout.fillWidth: true
                 text: dialog.quote
                 font.family: Theme.serifFamily
-                color: Theme.secondaryText
+                color: Kirigami.Theme.disabledTextColor
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 elide: Text.ElideRight
             }
         }
-        ScrollView {
+        QQC2.ScrollView {
             Layout.fillWidth: true
-            Layout.preferredHeight: 140
-            TextArea {
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 8
+            QQC2.TextArea {
                 id: noteArea
                 placeholderText: qsTr("Write your thoughts…")
                 wrapMode: TextEdit.Wrap
-                selectByMouse: true
-                color: Theme.text
-                background: Rectangle {
-                    radius: 10
-                    color: Theme.surfaceAlt
-                    border.width: noteArea.activeFocus ? 2 : 0
-                    border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.5)
-                }
             }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.fillWidth: true }
-            PillButton { kind: "plain"; text: qsTr("Cancel"); onClicked: dialog.reject() }
-            PillButton { text: qsTr("Save"); onClicked: dialog.accept() }
         }
     }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Yomu
 import Yomu.Core
 
@@ -9,16 +10,23 @@ Drawer {
     id: drawer
     property ReaderSession session
     // Colors of the current reading theme.
-    property color pageColor: Theme.surface
-    property color inkColor: Theme.text
-    property color mutedInk: Theme.secondaryText
+    property color pageColor: Kirigami.Theme.backgroundColor
+    property color inkColor: Kirigami.Theme.textColor
+    property color mutedInk: Kirigami.Theme.disabledTextColor
     width: Math.min(400, parent.width * 0.85)
     height: parent.height
     edge: Qt.RightEdge
     modal: true
+    // Native controls inside follow the reading theme.
+    Kirigami.Theme.inherit: false
+    Kirigami.Theme.colorSet: Kirigami.Theme.View
+    Kirigami.Theme.backgroundColor: drawer.pageColor
+    Kirigami.Theme.alternateBackgroundColor: Qt.tint(drawer.pageColor, Qt.rgba(drawer.inkColor.r, drawer.inkColor.g, drawer.inkColor.b, 0.06))
+    Kirigami.Theme.textColor: drawer.inkColor
+    Kirigami.Theme.disabledTextColor: Qt.rgba(drawer.inkColor.r, drawer.inkColor.g, drawer.inkColor.b, 0.6)
     padding: 0
     background: Rectangle { color: drawer.pageColor }
-    Overlay.modal: Rectangle { color: Theme.scrim }
+    Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.3) }
 
     function query(text) {
         field.text = text
@@ -47,11 +55,10 @@ Drawer {
             Layout.fillWidth: true
             Layout.margins: 16
             Layout.bottomMargin: 0
-            SearchField {
+            Kirigami.SearchField {
                 id: field
                 Layout.fillWidth: true
-                textColor: drawer.inkColor
-                fieldColor: Qt.rgba(drawer.inkColor.r, drawer.inkColor.g, drawer.inkColor.b, 0.08)
+                delaySearch: false
                 placeholderText: qsTr("Search in book")
                 onTextChanged: searchDelay.restart()
                 onAccepted: drawer.session.search(text)
@@ -59,7 +66,6 @@ Drawer {
             IconButton {
                 iconName: "close"
                 iconColor: drawer.inkColor
-                hoverColor: Qt.rgba(drawer.inkColor.r, drawer.inkColor.g, drawer.inkColor.b, 0.08)
                 tip: qsTr("Close")
                 onClicked: drawer.close()
             }
@@ -110,7 +116,7 @@ Drawer {
                 }
                 contentItem: Label {
                     text: drawer.escapeHtml(hit.modelData.before)
-                          + "<b><font color=\"" + Theme.accent + "\">" + drawer.escapeHtml(hit.modelData.match) + "</font></b>"
+                          + "<b><font color=\"" + Kirigami.Theme.highlightColor + "\">" + drawer.escapeHtml(hit.modelData.match) + "</font></b>"
                           + drawer.escapeHtml(hit.modelData.after)
                     textFormat: Text.StyledText
                     color: drawer.inkColor
@@ -121,13 +127,14 @@ Drawer {
             }
         }
 
-        EmptyState {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 80
+        Kirigami.PlaceholderMessage {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.gridUnit
+            Layout.bottomMargin: Kirigami.Units.gridUnit * 4
             visible: drawer.session.searchQuery.length > 0 && results.count === 0
-            iconName: "search"
-            title: qsTr("No matches")
-            text: qsTr("Try a different word. Accents are optional: “tieng viet” finds “tiếng Việt”.")
+            icon.source: Theme.icon("search")
+            text: qsTr("No matches")
+            explanation: qsTr("Try a different word. Accents are optional: “tieng viet” finds “tiếng Việt”.")
         }
     }
 }

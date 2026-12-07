@@ -1,41 +1,56 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Window
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import QtQuick.Dialogs
+import org.kde.kirigami as Kirigami
 import Yomu
 import Yomu.Core
 
-ApplicationWindow {
-    id: window
-    width: 1280
-    height: 840
-    minimumWidth: 760
-    minimumHeight: 540
-    visible: true
-    title: stack.depth > 1 && stack.currentItem && stack.currentItem.bookTitle
-           ? stack.currentItem.bookTitle + " — Yomu" : "Yomu"
-    color: Theme.window
+Kirigami.ApplicationWindow {
+    id: root
+    width: Kirigami.Units.gridUnit * 72
+    height: Kirigami.Units.gridUnit * 46
+    minimumWidth: Kirigami.Units.gridUnit * 30
+    minimumHeight: Kirigami.Units.gridUnit * 24
+    title: readerOpen && pageStack.layers.currentItem.bookTitle
+           ? pageStack.layers.currentItem.bookTitle + " — Yomu" : "Yomu"
 
-    palette.window: Theme.window
-    palette.windowText: Theme.text
-    palette.base: Theme.surface
-    palette.alternateBase: Theme.surfaceAlt
-    palette.text: Theme.text
-    palette.button: Theme.surfaceAlt
-    palette.buttonText: Theme.text
-    palette.highlight: Theme.accent
-    palette.highlightedText: "#FFFFFF"
-    palette.placeholderText: Theme.tertiaryText
-    palette.toolTipBase: Theme.elevated
-    palette.toolTipText: Theme.text
-    palette.light: Theme.dark ? "#48484A" : "#FFFFFF"
-    palette.midlight: Theme.dark ? "#3A3A3C" : "#F2F2F5"
-    palette.mid: Theme.dark ? "#2C2C2E" : "#D1D1D6"
-    palette.dark: Theme.dark ? "#1C1C1E" : "#A1A1A6"
-    palette.shadow: "#000000"
-    palette.link: Theme.accent
-
+    readonly property bool readerOpen: pageStack.layers.depth > 1
+    property string section: ""
     property string pendingOpenKey
+
+    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
+    pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.NoNavigationButtons
+    pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
+
+    globalDrawer: Sidebar {
+        window: root
+        current: root.section
+        enabled: !root.readerOpen
+        onSelected: (id) => root.showSection(id)
+    }
+
+    // ---- Navigation ------------------------------------------------------------
+    Component { id: readingNowComponent; ReadingNowPage {} }
+    Component { id: libraryComponent; LibraryPage {} }
+    Component { id: settingsComponent; SettingsPage {} }
+    Component {
+        id: readerComponent
+        ReaderPage { onCloseRequested: root.pageStack.layers.pop() }
+    }
+
+    function showSection(id) {
+        if (id === section && pageStack.depth > 0)
+            return
+        section = id
+        pageStack.clear()
+        if (id === "home")
+            pageStack.push(readingNowComponent)
+        else if (id === "settings")
+            pageStack.push(settingsComponent)
+        else
+            pageStack.push(libraryComponent, { filter: id })
+    }
 
     function openBook(key) {
         const info = App.library.model.getByKey(key)
@@ -44,63 +59,48 @@ ApplicationWindow {
         if (!info.downloaded) {
             pendingOpenKey = key
             App.library.download(key)
+            showPassiveNotification(qsTr("Downloading “%1”…").arg(info.title))
             return
         }
-        stack.push(readerComponent, { bookKey: key })
+        pageStack.layers.push(readerComponent, { bookKey: key })
     }
 
     function importBooks() { importDialog.open() }
 
+    Component.onCompleted: showSection(App.debug.section || "home")
+
     Connections {
         target: App.library
         function onBookDownloaded(key) {
-            if (key === window.pendingOpenKey) {
-                window.pendingOpenKey = ""
-                if (stack.depth === 1)
-                    window.openBook(key)
+            if (key === root.pendingOpenKey) {
+                root.pendingOpenKey = ""
+                if (!root.readerOpen)
+                    root.openBook(key)
             }
         }
-        function onBookImported(key, title) { toast.show(qsTr("Added “%1”").arg(title), false) }
+        // Imports arrive one by one; announce them together.
+        function onBookImported(key, title) {
+            importBatch.titles.push(title)
+            importBatch.restart()
+        }
+    }
+
+    Timer {
+        id: importBatch
+        property var titles: []
+        interval: 250
+        onTriggered: {
+            if (titles.length === 1)
+                root.showPassiveNotification(qsTr("Added “%1”").arg(titles[0]))
+            else if (titles.length > 1)
+                root.showPassiveNotification(qsTr("Added %n book(s)", "", titles.length))
+            titles = []
+        }
     }
 
     Connections {
         target: App
-        function onNotify(message, isError) { toast.show(message, isError) }
-    }
-
-    StackView {
-        id: stack
-        anchors.fill: parent
-        initialItem: MainView {
-            onOpenBook: (key) => window.openBook(key)
-            onImportBooks: window.importBooks()
-        }
-
-        pushEnter: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.animationNormal }
-                NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.animationNormal; easing.type: Easing.OutCubic }
-            }
-        }
-        pushExit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.animationNormal }
-        }
-        popEnter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.animationNormal }
-        }
-        popExit: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Theme.animationNormal }
-                NumberAnimation { property: "scale"; from: 1; to: 0.97; duration: Theme.animationNormal }
-            }
-        }
-    }
-
-    Component {
-        id: readerComponent
-        ReaderPage {
-            onCloseRequested: stack.pop()
-        }
+        function onNotify(message, isError) { root.showPassiveNotification(message, isError ? "long" : "short") }
     }
 
     FileDialog {
@@ -113,9 +113,10 @@ ApplicationWindow {
 
     // Drag & drop .epub files anywhere on the window.
     DropArea {
+        parent: root.contentItem
         anchors.fill: parent
         keys: ["text/uri-list"]
-        enabled: stack.depth === 1
+        enabled: !root.readerOpen
         onEntered: (drag) => dropHint.visible = drag.hasUrls
         onExited: dropHint.visible = false
         onDropped: (drop) => {
@@ -127,37 +128,31 @@ ApplicationWindow {
 
     Rectangle {
         id: dropHint
+        parent: root.contentItem
         visible: false
         anchors.fill: parent
-        anchors.margins: 12
-        radius: Theme.radiusLarge
-        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.10)
+        anchors.margins: Kirigami.Units.largeSpacing
+        radius: Kirigami.Units.cornerRadius * 2
+        color: Theme.withAlpha(Kirigami.Theme.highlightColor, 0.12)
         border.width: 2
-        border.color: Theme.accent
+        border.color: Kirigami.Theme.highlightColor
         z: 900
-        Column {
+        Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
-            spacing: 10
-            Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "import"; size: 48; color: Theme.accent }
-            Label {
-                text: qsTr("Drop EPUB files to add them to your library")
-                color: Theme.accent
-                font.pointSize: Theme.fontSize * 1.3
-                font.weight: Font.DemiBold
-            }
+            width: parent.width - Kirigami.Units.gridUnit * 4
+            icon.source: Theme.icon("import")
+            text: qsTr("Drop EPUB files to add them to your library")
         }
     }
 
-    Toast { id: toast }
-
-    // Screenshot / debugging helpers (YOMU_DEBUG_SECTION, YOMU_DEBUG_OPEN).
+    // Screenshot / debugging helper (YOMU_DEBUG_OPEN).
     Timer {
-        interval: 300
+        interval: 400
         running: App.debug.openIndex >= 0
         onTriggered: {
-            const proxyKey = App.library.model.get(App.debug.openIndex).key
-            if (proxyKey)
-                window.openBook(proxyKey)
+            const key = App.library.model.get(App.debug.openIndex).key
+            if (key)
+                root.openBook(key)
         }
     }
 
@@ -167,6 +162,11 @@ ApplicationWindow {
     }
     Shortcut {
         sequence: "F11"
-        onActivated: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
+        onActivated: root.visibility = root.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
+    }
+    Shortcut {
+        sequences: [StandardKey.Open]
+        enabled: !root.readerOpen
+        onActivated: root.importBooks()
     }
 }

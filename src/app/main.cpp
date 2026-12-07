@@ -1,4 +1,5 @@
 #include "AppController.h"
+#include "ColorSchemeController.h"
 #include "SchemeHandler.h"
 
 #include "app/LibraryModel.h"
@@ -8,7 +9,7 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFile>
-#include <QGuiApplication>
+#include <QApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -17,6 +18,8 @@
 #include <QQuickWindow>
 #include <QTimer>
 #include <QtWebEngineQuick>
+
+#include <KIconTheme>
 
 using namespace yomu;
 
@@ -35,10 +38,8 @@ void chooseStyle(const QQmlEngine &engine)
 {
     if (qEnvironmentVariableIsSet("QT_QUICK_CONTROLS_STYLE"))
         return;
-    const bool kde = qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains(QLatin1String("KDE"), Qt::CaseInsensitive);
-    // Native Breeze controls on Plasma when the KDE style is installed; Fusion elsewhere
-    // (it follows our palette, so light/dark themes look right on GNOME too).
-    if (kde && hasQmlModule(engine, QStringLiteral("org/kde/desktop")))
+    // Breeze controls everywhere (KDE look on GNOME too); Fusion only if the style is missing.
+    if (hasQmlModule(engine, QStringLiteral("org/kde/desktop")))
         QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
     else
         QQuickStyle::setStyle(QStringLiteral("Fusion"));
@@ -54,11 +55,13 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Yomu"));
     QGuiApplication::setDesktopFileName(QStringLiteral(YOMU_APP_ID));
 
-    // Order matters: scheme registration and WebEngine init precede the app object.
+    // Order matters: scheme registration, WebEngine and icon theme init precede the app object.
     SchemeHandler::registerScheme();
     QtWebEngineQuick::initialize();
+    KIconTheme::initTheme(); // Breeze icons also outside Plasma
 
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv); // the Breeze QtQuick style renders through QStyle
+    QIcon::setFallbackThemeName(QStringLiteral("breeze"));
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral(YOMU_APP_ID), QIcon(QStringLiteral(":/icons/app.svg"))));
 
     QCommandLineParser parser;
@@ -77,6 +80,8 @@ int main(int argc, char *argv[])
     AppController controller;
     if (!controller.initialize(&engine, parser.value(dataDirOption)))
         return 1;
+    ColorSchemeController colors(controller.settings());
+    colors.apply();
 
     auto *scheme = new SchemeHandler(&app);
     QQuickWebEngineProfile::defaultProfile()->installUrlSchemeHandler(ContentRegistry::scheme().toLatin1(), scheme);

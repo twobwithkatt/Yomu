@@ -1,15 +1,20 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import QtQuick.Window
 import QtWebEngine
 import QtWebChannel
 import Yomu
 import Yomu.Core
 
-// Full-window reading view.
-Item {
+// Full-window reading view (pushed as a Kirigami layer).
+Kirigami.Page {
     id: page
+    title: session.title
+    padding: 0
+    globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
+    Kirigami.ColumnView.fillWidth: true
     property alias bookKey: session.bookKey
     readonly property string bookTitle: session.title
     signal closeRequested()
@@ -40,7 +45,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: page.pageColor
-        Behavior on color { ColorAnimation { duration: Theme.animationNormal } }
+        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration } }
     }
 
     ReaderSession {
@@ -137,13 +142,18 @@ Item {
     }
 
     // Error state
-    EmptyState {
+    Kirigami.PlaceholderMessage {
         anchors.centerIn: parent
+        width: parent.width - Kirigami.Units.gridUnit * 4
         visible: session.status === "error"
-        iconName: "info"
-        title: qsTr("Can't open this book")
-        text: session.errorString
-        PillButton { text: qsTr("Back to Library"); onClicked: page.closeRequested() }
+        icon.source: Theme.icon("info")
+        text: qsTr("Can't open this book")
+        explanation: session.errorString
+        helpfulAction: Kirigami.Action {
+            text: qsTr("Back to Library")
+            icon.source: Theme.icon("chevron-left")
+            onTriggered: page.closeRequested()
+        }
     }
 
     // ---------------------------------------------------------------- passive info
@@ -157,7 +167,7 @@ Item {
         font.pointSize: Theme.fontSize * 0.85
         elide: Text.ElideRight
         opacity: page.chromeVisible ? 0 : 0.9
-        Behavior on opacity { NumberAnimation { duration: Theme.animationNormal } }
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
     }
     Label {
         anchors.bottom: parent.bottom
@@ -167,7 +177,7 @@ Item {
         color: page.mutedInk
         font.pointSize: Theme.fontSize * 0.85
         opacity: page.chromeVisible ? 0 : 0.9
-        Behavior on opacity { NumberAnimation { duration: Theme.animationNormal } }
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
     }
 
     // Bookmark ribbon
@@ -207,7 +217,7 @@ Item {
         y: page.chromeVisible ? 0 : -height - 4
         height: 54
         color: page.chromeColor
-        Behavior on y { NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
         HoverHandler { id: topHover }
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: page.chromeLine }
 
@@ -230,15 +240,14 @@ Item {
                         id: backRow
                         anchors.centerIn: parent
                         spacing: 4
-                        Icon { name: "chevron-left"; size: 20; color: Theme.accent }
-                        Label { text: qsTr("Library"); color: Theme.accent; font.weight: Font.DemiBold }
+                        Icon { name: "chevron-left"; size: 20; color: Kirigami.Theme.highlightColor }
+                        Label { text: qsTr("Library"); color: Kirigami.Theme.highlightColor; font.weight: Font.DemiBold }
                     }
                 }
             }
             IconButton {
                 iconName: "list"
                 iconColor: page.inkColor
-                hoverColor: page.chromeHover
                 tip: qsTr("Contents, bookmarks & highlights") + "  (Ctrl+T)"
                 onClicked: contents.open()
             }
@@ -256,7 +265,6 @@ Item {
                 id: aaButton
                 iconName: "text-format"
                 iconColor: page.inkColor
-                hoverColor: page.chromeHover
                 tip: qsTr("Themes & text")
                 checked: appearance.opened
                 onClicked: appearance.opened ? appearance.close() : appearance.open()
@@ -264,21 +272,18 @@ Item {
             IconButton {
                 iconName: "search"
                 iconColor: page.inkColor
-                hoverColor: page.chromeHover
                 tip: qsTr("Search in book") + "  (Ctrl+F)"
                 onClicked: search.open()
             }
             IconButton {
                 iconName: session.isBookmarked ? "bookmark-filled" : "bookmark"
                 iconColor: session.isBookmarked ? "#E4473B" : page.inkColor
-                hoverColor: page.chromeHover
                 tip: session.isBookmarked ? qsTr("Remove bookmark") : qsTr("Bookmark this page") + "  (Ctrl+D)"
                 onClicked: session.toggleBookmark()
             }
             IconButton {
                 iconName: "fullscreen"
                 iconColor: page.inkColor
-                hoverColor: page.chromeHover
                 tip: qsTr("Full screen") + "  (F11)"
                 onClicked: Window.window.visibility = Window.window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
             }
@@ -292,7 +297,7 @@ Item {
         y: page.chromeVisible ? page.height - height : page.height + 4
         height: 64
         color: page.chromeColor
-        Behavior on y { NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
         HoverHandler { id: bottomHover }
         Rectangle { width: parent.width; height: 1; color: page.chromeLine }
 
@@ -305,7 +310,6 @@ Item {
             IconButton {
                 iconName: "chevron-left"
                 iconColor: page.inkColor
-                hoverColor: page.chromeHover
                 tip: qsTr("Previous chapter")
                 enabled: session.currentSpine > 0
                 onClicked: session.prevChapter()
@@ -349,7 +353,7 @@ Item {
                         color: page.inkColor
                         border.width: 2
                         border.color: page.chromeColor
-                        Behavior on implicitWidth { NumberAnimation { duration: Theme.animationFast } }
+                        Behavior on implicitWidth { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     }
                     ToolTip {
                         parent: slider.handle
@@ -381,7 +385,6 @@ Item {
             IconButton {
                 iconName: "chevron-right"
                 iconColor: page.inkColor
-                hoverColor: page.chromeHover
                 tip: qsTr("Next chapter")
                 enabled: session.currentSpine < session.spineCount - 1
                 onClicked: session.nextChapter()
@@ -405,14 +408,14 @@ Item {
         border.width: 1
         border.color: page.chromeLine
         opacity: shown ? 1 : 0
-        Behavior on y { NumberAnimation { duration: Theme.animationNormal; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: Theme.animationNormal } }
+        Behavior on y { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
 
         RowLayout {
             id: bannerRow
             anchors.centerIn: parent
             spacing: 12
-            Icon { name: "sync"; size: 18; color: Theme.accent }
+            Icon { name: "sync"; size: 18; color: Kirigami.Theme.highlightColor }
             ColumnLayout {
                 spacing: 0
                 Label {
@@ -431,15 +434,13 @@ Item {
                     Layout.maximumWidth: 320
                 }
             }
-            PillButton {
+            Button {
                 text: qsTr("Go There")
-                implicitHeight: 32
+                highlighted: true
                 onClicked: session.acceptRemotePosition()
             }
-            PillButton {
-                kind: "plain"
+            Button {
                 text: qsTr("Stay Here")
-                implicitHeight: 32
                 onClicked: session.dismissRemotePosition()
             }
         }

@@ -1,27 +1,23 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Yomu
-import Yomu.Core
 
 // Horizontal row of book covers with a title.
 ColumnLayout {
     id: shelf
     property string title
     property alias model: list.model
-    signal openBook(string key)
-    signal seeAll()
-    spacing: 14
+    spacing: Kirigami.Units.largeSpacing
 
     RowLayout {
         Layout.fillWidth: true
-        Label {
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 2
             text: shelf.title
-            color: Theme.text
-            font.pointSize: Theme.fontSize * 1.45
-            font.weight: Font.Bold
         }
-        Item { Layout.fillWidth: true }
         IconButton {
             iconName: "chevron-left"
             tip: qsTr("Scroll left")
@@ -39,20 +35,19 @@ ColumnLayout {
     ListView {
         id: list
         Layout.fillWidth: true
-        Layout.preferredHeight: 128 * 1.5 + 74
+        Layout.preferredHeight: Kirigami.Units.gridUnit * 7 * 1.5 + Kirigami.Units.gridUnit * 5
         orientation: ListView.Horizontal
-        spacing: 26
+        spacing: Kirigami.Units.gridUnit * 1.5
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 600
-        // Leave room for shadows.
-        topMargin: 8
-        leftMargin: 4
-        rightMargin: 4
+        topMargin: Kirigami.Units.largeSpacing
+        leftMargin: Kirigami.Units.smallSpacing
+        rightMargin: Kirigami.Units.smallSpacing
 
         delegate: BookCard {
-            coverWidth: 128
-            onOpen: shelf.openBook(key)
+            coverWidth: Kirigami.Units.gridUnit * 7
+            onOpen: applicationWindow().openBook(key)
             onContextMenuRequested: (x, y) => bookMenu.popupFor(this, key, x, y)
         }
 
@@ -67,5 +62,5 @@ ColumnLayout {
         }
     }
 
-    BookMenu { id: bookMenu; onOpenBook: (key) => shelf.openBook(key) }
+    BookMenu { id: bookMenu }
 }

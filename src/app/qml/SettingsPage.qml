@@ -1,292 +1,222 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.kirigamiaddons.components as Components
+import org.kde.kirigamiaddons.formcard as FormCard
 import Yomu
 import Yomu.Core
 
-Item {
+FormCard.FormCardPage {
     id: page
+    title: qsTr("Settings")
 
-    Flickable {
-        id: flick
-        anchors.fill: parent
-        contentHeight: column.implicitHeight + 80
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
+    property real usedBytes: App.library.storageUsed()
+    Connections {
+        target: App.library
+        function onLibraryChanged() { page.usedBytes = App.library.storageUsed() }
+        function onBookDownloaded() { page.usedBytes = App.library.storageUsed() }
+    }
 
-        ColumnLayout {
-            id: column
-            width: Math.min(720, flick.width - 2 * Theme.pageMargin)
-            x: (flick.width - width) / 2
-            y: 28
-            spacing: 26
+    // ---------------- General ----------------
+    FormCard.FormHeader { title: qsTr("General") }
+    FormCard.FormCard {
+        FormCard.FormComboBoxDelegate {
+            id: languageBox
+            text: qsTr("Language")
+            description: qsTr("Interface language of Yomu")
+            textRole: "label"
+            valueRole: "value"
+            model: [
+                { value: "system", label: qsTr("System default") },
+                { value: "en", label: "English" },
+                { value: "vi", label: "Tiếng Việt" }
+            ]
+            Component.onCompleted: currentIndex = indexOfValue(App.settings.language)
+            onActivated: App.settings.language = currentValue
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormComboBoxDelegate {
+            text: qsTr("Appearance")
+            textRole: "label"
+            valueRole: "value"
+            model: [
+                { value: "system", label: qsTr("Follow system") },
+                { value: "light", label: qsTr("Light") },
+                { value: "dark", label: qsTr("Dark") }
+            ]
+            Component.onCompleted: currentIndex = indexOfValue(App.settings.colorScheme)
+            onActivated: App.settings.colorScheme = currentValue
+        }
+    }
 
-            Label {
-                text: qsTr("Settings")
-                color: Theme.text
-                font.pointSize: Theme.fontSize * 2.4
-                font.weight: Font.Bold
+    // ---------------- Google Drive ----------------
+    FormCard.FormHeader { title: qsTr("Google Drive") }
+    FormCard.FormCard {
+        FormCard.FormTextDelegate {
+            text: App.auth.signedIn ? (App.auth.accountName || qsTr("Signed in")) : qsTr("Google account")
+            description: {
+                if (App.auth.waitingForBrowser)
+                    return qsTr("Finish signing in in your web browser…")
+                if (App.auth.signedIn)
+                    return App.auth.accountEmail
+                if (!App.settings.hasGoogleClient)
+                    return qsTr("Add a Google OAuth client ID below first.")
+                return qsTr("Not connected")
             }
-
-            // ---------------- General ----------------
-            SettingsGroup {
-                Layout.fillWidth: true
-                title: qsTr("General")
-
-                SettingsRow {
-                    iconName: "globe"
-                    iconBackground: "#0A84FF"
-                    title: qsTr("Language")
-                    subtitle: qsTr("Interface language of Yomu")
-                    ComboBox {
-                        id: languageBox
-                        Layout.preferredWidth: 190
-                        textRole: "label"
-                        valueRole: "value"
-                        model: [
-                            { value: "system", label: qsTr("System default") },
-                            { value: "en", label: "English" },
-                            { value: "vi", label: "Tiếng Việt" }
-                        ]
-                        currentIndex: Math.max(0, indexOfValue(App.settings.language))
-                        onActivated: App.settings.language = currentValue
-                    }
-                }
-                SettingsRow {
-                    iconName: Theme.dark ? "moon" : "sun"
-                    iconBackground: "#5E5CE6"
-                    title: qsTr("Appearance")
-                    showSeparator: false
-                    SegmentedControl {
-                        Layout.preferredWidth: 260
-                        value: App.settings.colorScheme
-                        model: [
-                            { value: "system", label: qsTr("Auto") },
-                            { value: "light", label: qsTr("Light") },
-                            { value: "dark", label: qsTr("Dark") }
-                        ]
-                        onActivated: (v) => App.settings.colorScheme = v
-                    }
-                }
+            leading: Components.Avatar {
+                implicitWidth: Kirigami.Units.iconSizes.medium
+                implicitHeight: Kirigami.Units.iconSizes.medium
+                name: App.auth.accountName
+                initialsMode: App.auth.signedIn ? Components.Avatar.InitialsMode.UseInitials : Components.Avatar.InitialsMode.UseIcon
+                iconSource: Theme.icon("drive")
             }
-
-            // ---------------- Google Drive ----------------
-            SettingsGroup {
-                Layout.fillWidth: true
-                title: qsTr("Google Drive")
-                footer: qsTr("Yomu reads EPUB files from one Drive folder (yours or shared with you) and keeps reading progress, bookmarks and highlights in a private app folder in your Drive.")
-
-                SettingsRow {
-                    iconName: App.auth.signedIn ? "user" : "drive"
-                    iconBackground: App.auth.signedIn ? Theme.coverColor(App.auth.accountEmail) : "#34A853"
-                    title: App.auth.signedIn ? (App.auth.accountName || qsTr("Signed in")) : qsTr("Google account")
-                    subtitle: {
-                        if (App.auth.waitingForBrowser)
-                            return qsTr("Finish signing in in your web browser…")
-                        if (App.auth.signedIn)
-                            return App.auth.accountEmail
-                        if (!App.settings.hasGoogleClient)
-                            return qsTr("Add a Google OAuth client ID below first.")
-                        return qsTr("Not connected")
-                    }
-                    PillButton {
-                        visible: !App.auth.signedIn && !App.auth.waitingForBrowser
-                        enabled: App.settings.hasGoogleClient && !App.auth.busy
-                        busy: App.auth.busy && !App.auth.waitingForBrowser
-                        text: qsTr("Sign In")
-                        onClicked: App.auth.signIn()
-                    }
-                    PillButton {
-                        visible: App.auth.waitingForBrowser
-                        kind: "plain"
-                        text: qsTr("Cancel")
-                        onClicked: App.auth.cancelSignIn()
-                    }
-                    PillButton {
-                        visible: App.auth.signedIn
-                        kind: "plain"
-                        text: qsTr("Sign Out")
-                        iconName: "logout"
-                        onClicked: App.auth.signOut()
-                    }
+            trailing: RowLayout {
+                QQC2.BusyIndicator {
+                    visible: App.auth.busy
+                    running: visible
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
                 }
-
-                SettingsRow {
-                    iconName: "folder-shared"
-                    iconBackground: "#FF9F0A"
-                    title: qsTr("Library folder")
-                    subtitle: App.settings.driveFolderName.length > 0 ? App.settings.driveFolderName : qsTr("No folder selected")
-                    enabled: App.auth.signedIn
-                    opacity: enabled ? 1 : 0.5
-                    PillButton {
-                        kind: "tinted"
-                        text: App.settings.driveFolderId.length > 0 ? qsTr("Change…") : qsTr("Choose…")
-                        onClicked: folderPicker.open()
-                    }
+                QQC2.Button {
+                    visible: !App.auth.signedIn && !App.auth.waitingForBrowser
+                    enabled: App.settings.hasGoogleClient && !App.auth.busy
+                    text: qsTr("Sign In")
+                    highlighted: true
+                    onClicked: App.auth.signIn()
                 }
-
-                SettingsRow {
-                    iconName: "sync"
-                    iconBackground: "#30B0C7"
-                    title: qsTr("Sync reading progress")
-                    subtitle: App.sync.syncing ? qsTr("Syncing…")
-                              : (App.sync.lastError.length > 0 ? App.sync.lastError
-                                 : qsTr("Last synced %1").arg(App.formatRelativeTime(App.sync.lastSyncedAt)))
-                    enabled: App.auth.signedIn
-                    opacity: enabled ? 1 : 0.5
-                    PillButton {
-                        kind: "plain"
-                        text: qsTr("Sync Now")
-                        busy: App.sync.syncing
-                        enabled: !App.sync.syncing
-                        onClicked: {
-                            App.sync.syncNow()
-                            App.library.refreshDrive()
-                        }
-                    }
-                    Switch {
-                        checked: App.settings.autoSync
-                        onToggled: App.settings.autoSync = checked
-                        ToolTip.visible: hovered
-                        ToolTip.text: qsTr("Sync automatically")
-                    }
+                QQC2.Button {
+                    visible: App.auth.waitingForBrowser
+                    text: qsTr("Cancel")
+                    onClicked: App.auth.cancelSignIn()
                 }
-
-                SettingsRow {
-                    iconName: "download"
-                    iconBackground: "#64D2FF"
-                    title: qsTr("Download new books automatically")
-                    subtitle: qsTr("Keep every book in the folder available offline")
-                    showSeparator: false
-                    Switch {
-                        checked: App.settings.autoDownload
-                        onToggled: App.settings.autoDownload = checked
-                    }
+                QQC2.Button {
+                    visible: App.auth.signedIn
+                    text: qsTr("Sign Out")
+                    icon.source: Theme.icon("logout")
+                    onClicked: App.auth.signOut()
                 }
             }
-
-            // ---------------- Google API client ----------------
-            SettingsGroup {
-                Layout.fillWidth: true
-                title: qsTr("Google API Client")
-                footer: qsTr("Create an OAuth client of type “Desktop app” in Google Cloud Console, enable the Google Drive API, then paste the client ID and secret here. See the README for step-by-step instructions.")
-
-                SettingsRow {
-                    title: qsTr("Client ID")
-                    TextField {
-                        Layout.preferredWidth: 340
-                        text: App.settings.googleClientId
-                        placeholderText: "xxxx.apps.googleusercontent.com"
-                        selectByMouse: true
-                        onEditingFinished: App.settings.googleClientId = text
-                    }
-                }
-                SettingsRow {
-                    title: qsTr("Client secret")
-                    showSeparator: false
-                    TextField {
-                        Layout.preferredWidth: 340
-                        text: App.settings.googleClientSecret
-                        echoMode: TextInput.Password
-                        selectByMouse: true
-                        onEditingFinished: App.settings.googleClientSecret = text
-                    }
-                }
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate {
+            text: qsTr("Library folder")
+            description: App.settings.driveFolderName.length > 0 ? App.settings.driveFolderName : qsTr("No folder selected")
+            icon.source: Theme.icon("folder-shared")
+            enabled: App.auth.signedIn
+            onClicked: folderPicker.open()
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate {
+            text: qsTr("Sync Now")
+            description: App.sync.syncing ? qsTr("Syncing…")
+                         : (App.sync.lastError.length > 0 ? App.sync.lastError
+                            : qsTr("Last synced %1").arg(App.formatRelativeTime(App.sync.lastSyncedAt)))
+            icon.source: Theme.icon("sync")
+            enabled: App.auth.signedIn && !App.sync.syncing
+            onClicked: {
+                App.sync.syncNow()
+                App.library.refreshDrive()
             }
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormSwitchDelegate {
+            text: qsTr("Sync reading progress")
+            description: qsTr("Sync automatically")
+            checked: App.settings.autoSync
+            onToggled: App.settings.autoSync = checked
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormSwitchDelegate {
+            text: qsTr("Download new books automatically")
+            description: qsTr("Keep every book in the folder available offline")
+            checked: App.settings.autoDownload
+            onToggled: App.settings.autoDownload = checked
+        }
+    }
+    FormCard.FormSectionText {
+        text: qsTr("Yomu reads EPUB files from one Drive folder (yours or shared with you) and keeps reading progress, bookmarks and highlights in a private app folder in your Drive.")
+    }
 
-            // ---------------- Reading ----------------
-            SettingsGroup {
-                Layout.fillWidth: true
-                title: qsTr("Reading")
+    // ---------------- Google API client ----------------
+    FormCard.FormHeader { title: qsTr("Google API Client") }
+    FormCard.FormCard {
+        FormCard.FormTextFieldDelegate {
+            label: qsTr("Client ID")
+            text: App.settings.googleClientId
+            placeholderText: "xxxx.apps.googleusercontent.com"
+            onEditingFinished: App.settings.googleClientId = text
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormTextFieldDelegate {
+            label: qsTr("Client secret")
+            text: App.settings.googleClientSecret
+            echoMode: TextInput.Password
+            onEditingFinished: App.settings.googleClientSecret = text
+        }
+    }
+    FormCard.FormSectionText {
+        text: qsTr("Create an OAuth client of type “Desktop app” in Google Cloud Console, enable the Google Drive API, then paste the client ID and secret here. See the README for step-by-step instructions.")
+    }
 
-                SettingsRow {
-                    iconName: "palette"
-                    iconBackground: "#BF5AF2"
-                    title: qsTr("Page turn animation")
-                    Switch {
-                        checked: App.settings.pageAnimation
-                        onToggled: App.settings.pageAnimation = checked
-                    }
-                }
-                SettingsRow {
-                    iconName: "text-format"
-                    iconBackground: "#8E8E93"
-                    title: qsTr("Reset text settings")
-                    subtitle: qsTr("Font, size, spacing, margins and theme")
-                    showSeparator: false
-                    PillButton {
-                        kind: "plain"
-                        text: qsTr("Reset")
-                        onClicked: App.settings.resetReaderStyle()
-                    }
-                }
+    // ---------------- Reading ----------------
+    FormCard.FormHeader { title: qsTr("Reading") }
+    FormCard.FormCard {
+        FormCard.FormSwitchDelegate {
+            text: qsTr("Page turn animation")
+            checked: App.settings.pageAnimation
+            onToggled: App.settings.pageAnimation = checked
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate {
+            text: qsTr("Reset text settings")
+            description: qsTr("Font, size, spacing, margins and theme")
+            icon.source: Theme.icon("text-format")
+            onClicked: App.settings.resetReaderStyle()
+        }
+    }
+
+    // ---------------- Storage ----------------
+    FormCard.FormHeader { title: qsTr("Storage") }
+    FormCard.FormCard {
+        FormCard.FormButtonDelegate {
+            text: qsTr("Remove Downloads")
+            description: qsTr("Downloaded books") + ": " + App.formatSize(page.usedBytes)
+            icon.source: Theme.icon("trash")
+            onClicked: {
+                App.clearDownloads()
+                page.usedBytes = App.library.storageUsed()
             }
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormTextFieldDelegate {
+            label: qsTr("Device name")
+            text: App.settings.deviceName
+            onEditingFinished: App.settings.deviceName = text
+        }
+    }
+    FormCard.FormSectionText {
+        text: qsTr("Shown with synced reading positions")
+    }
 
-            // ---------------- Storage ----------------
-            SettingsGroup {
-                Layout.fillWidth: true
-                title: qsTr("Storage")
-
-                SettingsRow {
-                    id: storageRow
-                    iconName: "folder"
-                    iconBackground: "#8E8E93"
-                    title: qsTr("Downloaded books")
-                    subtitle: App.formatSize(usedBytes)
-                    property real usedBytes: 0
-                    Component.onCompleted: usedBytes = App.library.storageUsed()
-                    Connections {
-                        target: App.library
-                        function onLibraryChanged() { storageRow.usedBytes = App.library.storageUsed() }
-                        function onBookDownloaded() { storageRow.usedBytes = App.library.storageUsed() }
-                    }
-                    PillButton {
-                        kind: "danger"
-                        text: qsTr("Remove Downloads")
-                        onClicked: {
-                            App.clearDownloads()
-                            storageRow.usedBytes = App.library.storageUsed()
-                        }
-                    }
-                }
-                SettingsRow {
-                    iconName: "user"
-                    iconBackground: "#8E8E93"
-                    title: qsTr("Device name")
-                    subtitle: qsTr("Shown with synced reading positions")
-                    showSeparator: false
-                    TextField {
-                        Layout.preferredWidth: 220
-                        text: App.settings.deviceName
-                        selectByMouse: true
-                        onEditingFinished: App.settings.deviceName = text
-                    }
-                }
+    // ---------------- About ----------------
+    FormCard.FormHeader { title: qsTr("About") }
+    FormCard.FormCard {
+        FormCard.FormTextDelegate {
+            text: "Yomu " + App.version
+            description: qsTr("A calm place to read.")
+            leading: Kirigami.Icon {
+                source: "qrc:/icons/app.svg"
+                implicitWidth: Kirigami.Units.iconSizes.medium
+                implicitHeight: Kirigami.Units.iconSizes.medium
             }
-
-            // ---------------- About ----------------
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 10
-                spacing: 4
-                Image {
-                    Layout.alignment: Qt.AlignHCenter
-                    source: "qrc:/icons/app.svg"
-                    sourceSize: Qt.size(56, 56)
-                }
-                Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "Yomu " + App.version
-                    color: Theme.text
-                    font.weight: Font.DemiBold
-                }
-                Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: qsTr("A calm place to read.")
-                    color: Theme.secondaryText
-                }
-            }
+        }
+        FormCard.FormDelegateSeparator {}
+        FormCard.FormButtonDelegate {
+            text: qsTr("Source code")
+            description: "github.com/twobwithkatt/Yomu"
+            icon.source: Theme.icon("external")
+            onClicked: App.openExternal("https://github.com/twobwithkatt/Yomu")
         }
     }
 

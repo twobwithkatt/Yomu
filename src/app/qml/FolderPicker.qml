@@ -1,19 +1,32 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.kirigamiaddons.delegates as Delegates
 import Yomu
 import Yomu.Core
 
 // Choose the Google Drive folder holding the library.
-Dialog {
+Kirigami.Dialog {
     id: dialog
-    parent: Overlay.overlay
-    anchors.centerIn: parent
-    width: Math.min(560, parent.width - 48)
-    height: Math.min(620, parent.height - 48)
-    modal: true
-    padding: 0
+    parent: QQC2.Overlay.overlay
     title: qsTr("Choose Library Folder")
+    preferredWidth: Kirigami.Units.gridUnit * 28
+    preferredHeight: Kirigami.Units.gridUnit * 32
+    padding: 0
+    standardButtons: Kirigami.Dialog.Close
+
+    customFooterActions: [
+        Kirigami.Action {
+            text: qsTr("Disconnect Folder")
+            icon.source: Theme.icon("close")
+            visible: App.settings.driveFolderId.length > 0
+            onTriggered: {
+                App.disconnectDriveFolder()
+                dialog.close()
+            }
+        }
+    ]
 
     onOpened: {
         filterField.text = ""
@@ -21,22 +34,6 @@ Dialog {
         linkError.text = ""
         App.listDriveFolders("")
         filterField.forceActiveFocus()
-    }
-
-    background: Rectangle {
-        radius: Theme.radiusLarge
-        color: Theme.elevated
-        border.width: Theme.dark ? 1 : 0
-        border.color: Theme.separator
-    }
-
-    header: Label {
-        text: dialog.title
-        font.pointSize: Theme.fontSize * 1.35
-        font.weight: Font.Bold
-        color: Theme.text
-        padding: 22
-        bottomPadding: 6
     }
 
     Connections {
@@ -55,137 +52,88 @@ Dialog {
         onTriggered: App.listDriveFolders(filterField.text)
     }
 
-    contentItem: ColumnLayout {
-        spacing: 10
+    ColumnLayout {
+        spacing: 0
 
-        SearchField {
+        Kirigami.SearchField {
             id: filterField
             Layout.fillWidth: true
-            Layout.leftMargin: 22
-            Layout.rightMargin: 22
+            Layout.margins: Kirigami.Units.largeSpacing
             placeholderText: qsTr("Search folders")
             onTextChanged: searchDelay.restart()
         }
 
-        ListView {
-            id: list
+        QQC2.ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            model: App.driveFolders
-            ScrollBar.vertical: ScrollBar {}
-
-            delegate: ItemDelegate {
-                required property var modelData
-                width: list.width
-                highlighted: modelData.id === App.settings.driveFolderId
-                leftPadding: 22
-                rightPadding: 22
-                onClicked: {
-                    App.chooseDriveFolder(modelData.id, modelData.name)
-                    dialog.close()
-                }
-                contentItem: RowLayout {
-                    spacing: 12
-                    Icon {
-                        name: modelData.shared ? "folder-shared" : "folder"
-                        size: 22
-                        color: Theme.accent
+            ListView {
+                id: list
+                clip: true
+                model: App.driveFolders
+                delegate: Delegates.RoundedItemDelegate {
+                    id: folder
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width
+                    text: modelData.name
+                    icon.source: Theme.icon(modelData.shared ? "folder-shared" : "folder")
+                    highlighted: modelData.id === App.settings.driveFolderId
+                    onClicked: {
+                        App.chooseDriveFolder(modelData.id, modelData.name)
+                        dialog.close()
                     }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        Label {
-                            Layout.fillWidth: true
-                            text: modelData.name
-                            color: Theme.text
-                            elide: Text.ElideRight
-                        }
-                        Label {
-                            Layout.fillWidth: true
-                            visible: text.length > 0
-                            text: modelData.shared && modelData.owner ? qsTr("Shared by %1").arg(modelData.owner) : ""
-                            color: Theme.secondaryText
-                            font.pointSize: Theme.fontSize * 0.85
-                            elide: Text.ElideRight
-                        }
-                    }
-                    Icon {
-                        visible: modelData.id === App.settings.driveFolderId
-                        name: "check"
-                        size: 18
-                        color: Theme.accent
+                    contentItem: Delegates.SubtitleContentItem {
+                        itemDelegate: folder
+                        subtitle: folder.modelData.shared && folder.modelData.owner
+                                  ? qsTr("Shared by %1").arg(folder.modelData.owner) : ""
                     }
                 }
-            }
 
-            BusyIndicator {
-                anchors.centerIn: parent
-                running: App.driveFoldersLoading
-                visible: running
-            }
-            Label {
-                anchors.centerIn: parent
-                visible: !App.driveFoldersLoading && list.count === 0
-                text: qsTr("No folders found")
-                color: Theme.secondaryText
+                QQC2.BusyIndicator {
+                    anchors.centerIn: parent
+                    running: App.driveFoldersLoading
+                    visible: running
+                }
+                Kirigami.PlaceholderMessage {
+                    anchors.centerIn: parent
+                    width: parent.width - Kirigami.Units.gridUnit * 4
+                    visible: !App.driveFoldersLoading && list.count === 0
+                    icon.source: Theme.icon("folder")
+                    text: qsTr("No folders found")
+                }
             }
         }
 
-        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.separator }
+        Kirigami.Separator { Layout.fillWidth: true }
 
-        Label {
-            Layout.leftMargin: 22
-            text: qsTr("Or paste a folder link shared with you")
-            color: Theme.secondaryText
-            font.pointSize: Theme.fontSize * 0.9
-        }
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 22
-            Layout.rightMargin: 22
-            spacing: 8
-            TextField {
-                id: linkField
+            Layout.margins: Kirigami.Units.largeSpacing
+            spacing: Kirigami.Units.smallSpacing
+            QQC2.Label {
+                text: qsTr("Or paste a folder link shared with you")
+                color: Kirigami.Theme.disabledTextColor
+            }
+            RowLayout {
                 Layout.fillWidth: true
-                placeholderText: "https://drive.google.com/drive/folders/…"
-                selectByMouse: true
-                onAccepted: App.useDriveFolderLink(text)
-            }
-            PillButton {
-                text: qsTr("Use Link")
-                iconName: "link"
-                enabled: linkField.text.trim().length > 0
-                onClicked: App.useDriveFolderLink(linkField.text)
-            }
-        }
-        Label {
-            id: linkError
-            Layout.leftMargin: 22
-            Layout.rightMargin: 22
-            Layout.fillWidth: true
-            visible: text.length > 0
-            color: Theme.danger
-            wrapMode: Text.Wrap
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.margins: 16
-            Layout.topMargin: 4
-            PillButton {
-                kind: "plain"
-                visible: App.settings.driveFolderId.length > 0
-                text: qsTr("Disconnect Folder")
-                onClicked: {
-                    App.disconnectDriveFolder()
-                    dialog.close()
+                QQC2.TextField {
+                    id: linkField
+                    Layout.fillWidth: true
+                    placeholderText: "https://drive.google.com/drive/folders/…"
+                    onAccepted: App.useDriveFolderLink(text)
+                }
+                QQC2.Button {
+                    text: qsTr("Use Link")
+                    icon.source: Theme.icon("link")
+                    enabled: linkField.text.trim().length > 0
+                    onClicked: App.useDriveFolderLink(linkField.text)
                 }
             }
-            Item { Layout.fillWidth: true }
-            PillButton {
-                kind: "plain"
-                text: qsTr("Close")
-                onClicked: dialog.close()
+            Kirigami.InlineMessage {
+                id: linkError
+                Layout.fillWidth: true
+                type: Kirigami.MessageType.Error
+                visible: text.length > 0
             }
         }
     }

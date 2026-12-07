@@ -1,150 +1,153 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.kirigamiaddons.components as Components
+import org.kde.kirigamiaddons.delegates as Delegates
 import Yomu
 import Yomu.Core
 
-Rectangle {
-    id: sidebar
+// Sidebar (Plasma 6 style): sections, collections with counts, account and settings.
+Kirigami.OverlayDrawer {
+    id: drawer
+    property Kirigami.ApplicationWindow window
     property string current
     signal selected(string id)
-    color: Theme.sidebar
 
-    component NavItem: AbstractButton {
-        id: item
-        property string itemId
-        property string iconName
-        property int count: -1
-        Layout.fillWidth: true
-        implicitHeight: 36
-        hoverEnabled: true
-        checked: sidebar.current === itemId
-        onClicked: sidebar.selected(itemId)
-        Accessible.name: text
-        background: Rectangle {
-            radius: 8
-            color: item.checked ? Theme.selected : (item.hovered ? Theme.hover : "transparent")
-        }
-        contentItem: RowLayout {
-            spacing: 10
-            Item { Layout.preferredWidth: 2 }
-            Icon {
-                name: item.iconName
-                size: 18
-                color: item.checked ? Theme.accent : Theme.secondaryText
-            }
-            Label {
-                Layout.fillWidth: true
-                text: item.text
-                color: Theme.text
-                font.weight: item.checked ? Font.DemiBold : Font.Normal
-                elide: Text.ElideRight
-            }
-            Label {
-                visible: item.count >= 0
-                text: item.count
-                color: Theme.tertiaryText
-                font.pointSize: Theme.fontSize * 0.85
-            }
-            Item { Layout.preferredWidth: 4 }
-        }
+    edge: Qt.application.layoutDirection === Qt.RightToLeft ? Qt.RightEdge : Qt.LeftEdge
+    // Hidden while reading: the book gets the whole window.
+    // Own width check: Kirigami's wideScreen follows PageRow's multi-column mode, which is
+    // always "narrow" for this single-column app on newer Kirigami. Hidden while reading.
+    // (Computed inline: Kirigami's ApplicationWindow re-assigns `modal` of its global drawer.)
+    function shouldBeModal() {
+        return !window || window.width < Kirigami.Units.gridUnit * 40 || window.readerOpen
     }
+    Binding on modal { value: drawer.shouldBeModal(); restoreMode: Binding.RestoreNone }
+    Binding on drawerOpen { value: !drawer.shouldBeModal(); restoreMode: Binding.RestoreNone }
+    handleVisible: window !== null && window.width < Kirigami.Units.gridUnit * 40 && !window.readerOpen
+    width: Kirigami.Units.gridUnit * 14
+    leftPadding: 0
+    rightPadding: 0
+    topPadding: 0
+    bottomPadding: 0
 
-    component SectionLabel: Label {
-        Layout.topMargin: 14
-        Layout.leftMargin: 12
-        color: Theme.tertiaryText
-        font.pointSize: Theme.fontSize * 0.8
-        font.weight: Font.DemiBold
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: 0.5
-    }
+    Kirigami.Theme.colorSet: Kirigami.Theme.Window
+    Kirigami.Theme.inherit: false
 
     LibraryProxyModel { id: reading; sourceModel: App.library.model; filter: "reading" }
     LibraryProxyModel { id: unread; sourceModel: App.library.model; filter: "unread" }
     LibraryProxyModel { id: finished; sourceModel: App.library.model; filter: "finished" }
     LibraryProxyModel { id: downloaded; sourceModel: App.library.model; filter: "downloaded" }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 12
-        anchors.topMargin: 18
-        spacing: 2
-
-        RowLayout {
-            Layout.leftMargin: 8
-            Layout.bottomMargin: 14
-            spacing: 10
-            Image {
-                source: "qrc:/icons/app.svg"
-                sourceSize: Qt.size(30, 30)
-                Layout.preferredWidth: 30
-                Layout.preferredHeight: 30
+    component NavItem: Delegates.RoundedItemDelegate {
+        id: item
+        property string itemId
+        property string iconName
+        property int count: -1
+        Layout.fillWidth: true
+        icon.source: Theme.icon(iconName)
+        icon.color: Kirigami.Theme.textColor
+        highlighted: drawer.current === itemId
+        onClicked: {
+            drawer.selected(itemId)
+            if (drawer.modal)
+                drawer.close()
+        }
+        contentItem: RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Delegates.DefaultContentItem {
+                itemDelegate: item
+                Layout.fillWidth: true
             }
-            Label {
-                text: "Yomu"
-                font.pointSize: Theme.fontSize * 1.45
-                font.weight: Font.Bold
-                color: Theme.text
+            QQC2.Label {
+                visible: item.count >= 0
+                text: item.count
+                color: Kirigami.Theme.disabledTextColor
+                font: Kirigami.Theme.smallFont
+            }
+        }
+    }
+
+    contentItem: ColumnLayout {
+        spacing: 0
+
+        // App header, aligned with the page toolbar.
+        QQC2.ToolBar {
+            Layout.fillWidth: true
+            Layout.preferredHeight: drawer.window ? drawer.window.pageStack.globalToolBar.preferredHeight : implicitHeight
+            leftPadding: Kirigami.Units.largeSpacing
+            contentItem: RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+                Kirigami.Icon {
+                    source: "qrc:/icons/app.svg"
+                    implicitWidth: Kirigami.Units.iconSizes.medium
+                    implicitHeight: Kirigami.Units.iconSizes.medium
+                }
+                Kirigami.Heading {
+                    Layout.fillWidth: true
+                    text: "Yomu"
+                    level: 2
+                    type: Kirigami.Heading.Type.Primary
+                }
             }
         }
 
-        NavItem { itemId: "home"; iconName: "book-open"; text: qsTr("Reading Now") }
-        NavItem { itemId: "all"; iconName: "library"; text: qsTr("Library"); count: App.library.model.count }
+        QQC2.ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
-        SectionLabel { text: qsTr("Collections") }
-        NavItem { itemId: "reading"; iconName: "bookmark"; text: qsTr("In Progress"); count: reading.count }
-        NavItem { itemId: "unread"; iconName: "grid"; text: qsTr("Want to Read"); count: unread.count }
-        NavItem { itemId: "finished"; iconName: "check-circle"; text: qsTr("Finished"); count: finished.count }
-        NavItem { itemId: "downloaded"; iconName: "download"; text: qsTr("On This Device"); count: downloaded.count }
+            ColumnLayout {
+                width: drawer.width
+                spacing: 0
 
-        Item { Layout.fillHeight: true }
+                Item { Layout.preferredHeight: Kirigami.Units.smallSpacing }
+                NavItem { itemId: "home"; iconName: "book-open"; text: qsTr("Reading Now") }
+                NavItem { itemId: "all"; iconName: "library"; text: qsTr("Library"); count: App.library.model.count }
+
+                Kirigami.Heading {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Kirigami.Units.largeSpacing
+                    Layout.leftMargin: Kirigami.Units.largeSpacing * 2
+                    level: 5
+                    type: Kirigami.Heading.Type.Secondary
+                    text: qsTr("Collections")
+                }
+                NavItem { itemId: "reading"; iconName: "bookmark"; text: qsTr("In Progress"); count: reading.count }
+                NavItem { itemId: "unread"; iconName: "grid"; text: qsTr("Want to Read"); count: unread.count }
+                NavItem { itemId: "finished"; iconName: "check-circle"; text: qsTr("Finished"); count: finished.count }
+                NavItem { itemId: "downloaded"; iconName: "download"; text: qsTr("On This Device"); count: downloaded.count }
+            }
+        }
+
+        Kirigami.Separator { Layout.fillWidth: true }
 
         // Account / sync status
-        AbstractButton {
+        Delegates.RoundedItemDelegate {
             id: account
             Layout.fillWidth: true
-            implicitHeight: accountRow.implicitHeight + 16
-            hoverEnabled: true
-            onClicked: sidebar.selected("settings")
-            background: Rectangle {
-                radius: 10
-                color: account.hovered ? Theme.hover : "transparent"
-            }
+            Layout.topMargin: Kirigami.Units.smallSpacing
+            text: App.auth.signedIn ? (App.auth.accountName || qsTr("Google Drive")) : qsTr("Not connected")
+            onClicked: drawer.selected("settings")
             contentItem: RowLayout {
-                id: accountRow
-                spacing: 10
-                Rectangle {
-                    Layout.preferredWidth: 32
-                    Layout.preferredHeight: 32
-                    radius: 16
-                    color: App.auth.signedIn ? Theme.coverColor(App.auth.accountEmail) : Theme.surfaceAlt
-                    Label {
-                        anchors.centerIn: parent
-                        visible: App.auth.signedIn && App.auth.accountName.length > 0
-                        text: App.auth.accountName.charAt(0).toUpperCase()
-                        color: "white"
-                        font.weight: Font.Bold
-                    }
-                    Icon {
-                        anchors.centerIn: parent
-                        visible: !App.auth.signedIn || App.auth.accountName.length === 0
-                        name: App.auth.signedIn ? "user" : "cloud"
-                        size: 17
-                        color: App.auth.signedIn ? "white" : Theme.secondaryText
-                    }
+                spacing: Kirigami.Units.largeSpacing
+                Components.Avatar {
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                    name: App.auth.accountName
+                    initialsMode: App.auth.signedIn ? Components.Avatar.InitialsMode.UseInitials : Components.Avatar.InitialsMode.UseIcon
+                    iconSource: App.auth.signedIn ? "user" : Theme.icon("cloud")
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    Label {
+                    QQC2.Label {
                         Layout.fillWidth: true
-                        text: App.auth.signedIn ? (App.auth.accountName || qsTr("Google Drive")) : qsTr("Not connected")
-                        color: Theme.text
+                        text: account.text
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
-                    Label {
+                    QQC2.Label {
                         Layout.fillWidth: true
                         text: {
                             if (!App.auth.signedIn)
@@ -153,24 +156,25 @@ Rectangle {
                                 return qsTr("Syncing…")
                             return qsTr("Synced %1").arg(App.formatRelativeTime(App.sync.lastSyncedAt))
                         }
-                        color: Theme.secondaryText
-                        font.pointSize: Theme.fontSize * 0.82
+                        color: Kirigami.Theme.disabledTextColor
+                        font: Kirigami.Theme.smallFont
                         elide: Text.ElideRight
                     }
                 }
-                Icon {
-                    name: "sync"
-                    size: 16
-                    color: Theme.secondaryText
+                QQC2.BusyIndicator {
                     visible: App.sync.syncing || App.library.refreshing
-                    RotationAnimation on rotation {
-                        running: App.sync.syncing || App.library.refreshing
-                        from: 0; to: 360; duration: 1000; loops: Animation.Infinite
-                    }
+                    running: visible
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
                 }
             }
         }
 
-        NavItem { itemId: "settings"; iconName: "settings"; text: qsTr("Settings") }
+        NavItem {
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
+            itemId: "settings"
+            iconName: "settings"
+            text: qsTr("Settings")
+        }
     }
 }

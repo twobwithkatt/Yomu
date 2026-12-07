@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   deb:
-    name: Ubuntu 24.04 .deb
+    name: Ubuntu 26.04 .deb
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -127,12 +127,12 @@ jobs:
             --title "Nightly ($(git rev-parse --short HEAD))" \
             --notes "Automatic build of \`main\` at ${GITHUB_SHA}.
 
-          **Ubuntu 24.04** (native, system Qt 6.4):
+          **Ubuntu / Kubuntu 26.04 LTS** (native; Qt 6.10 + KDE Frameworks 6):
           \`\`\`
           sudo apt install ./${deb}
           \`\`\`
 
-          **Flatpak** (any distribution; KDE 6.10 runtime, Breeze style on Plasma):
+          **Flatpak** (any distribution, including Ubuntu 24.04; KDE 6.10 runtime):
           \`\`\`
           flatpak install --user yomu.flatpak
           \`\`\`"

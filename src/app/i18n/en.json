@@ -1,11 +1,33 @@
 {
   "language": "en",
   "strings": {
-    "%n book(s)": { "one": "%n book", "other": "%n books" },
-    "%n hour(s) ago": { "one": "%n hour ago", "other": "%n hours ago" },
-    "%n minute(s) ago": { "one": "%n minute ago", "other": "%n minutes ago" },
-    "%n new book(s) from Google Drive": { "one": "%n new book from Google Drive", "other": "%n new books from Google Drive" },
-    "%n page(s) left in chapter": { "one": "%n page left in chapter", "other": "%n pages left in chapter" },
-    "%n result(s)": { "one": "%n result", "other": "%n results" }
+    "%n book(s)": {
+      "one": "%n book",
+      "other": "%n books"
+    },
+    "%n hour(s) ago": {
+      "one": "%n hour ago",
+      "other": "%n hours ago"
+    },
+    "%n minute(s) ago": {
+      "one": "%n minute ago",
+      "other": "%n minutes ago"
+    },
+    "%n new book(s) from Google Drive": {
+      "one": "%n new book from Google Drive",
+      "other": "%n new books from Google Drive"
+    },
+    "%n page(s) left in chapter": {
+      "one": "%n page left in chapter",
+      "other": "%n pages left in chapter"
+    },
+    "%n result(s)": {
+      "one": "%n result",
+      "other": "%n results"
+    },
+    "Added %n book(s)": {
+      "one": "Added %n book",
+      "other": "Added %n books"
+    }
   }
 }

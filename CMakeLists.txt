@@ -17,7 +17,8 @@ set(YOMU_APP_ID "io.github.yomu_reader.Yomu" CACHE STRING "Reverse-DNS applicati
 set(YOMU_GOOGLE_CLIENT_ID "" CACHE STRING "Default Google OAuth client id (can be changed in Settings)")
 set(YOMU_GOOGLE_CLIENT_SECRET "" CACHE STRING "Default Google OAuth client secret (desktop clients only)")
 
-# Qt 6.4 is what Ubuntu 24.04 ships; the Flatpak uses the KDE 6.10 runtime.
+# The core library builds with Qt >= 6.4; the app (Kirigami UI) needs Qt >= 6.8 and KDE Frameworks 6.
+# Targets: Ubuntu 26.04 LTS .deb (Qt 6.10, KF 6.24) and the Flatpak (KDE 6.10 runtime).
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Network Sql)
 find_package(ZLIB REQUIRED)
 
@@ -56,6 +57,6 @@ set(CPACK_DEBIAN_PACKAGE_SECTION "text")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # QML modules are loaded at runtime and not visible to dpkg-shlibdeps.
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-    "qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript, qml6-module-qtquick-dialogs, qml6-module-qtwebengine, qml6-module-qtwebchannel, qml6-module-qtcore, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects, libqt6sql6-sqlite, libqt6svg6, qt6-qpa-plugins")
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qml6-module-org-kde-desktop | qt6-style-kvantum, fonts-noto-core")
+    "qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript, qml6-module-qtquick-dialogs, qml6-module-qtwebengine, qml6-module-qtwebchannel, qml6-module-qtcore, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects, qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigamiaddons-formcard, qml6-module-org-kde-kirigamiaddons-components, qml6-module-org-kde-kirigamiaddons-delegates, kf6-breeze-icon-theme, libqt6sql6-sqlite, libqt6svg6, qt6-svg-plugins, qt6-qpa-plugins")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "kf6-breeze-icon-theme-rcc, fonts-noto-core")
 include(CPack)

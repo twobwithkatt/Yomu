@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Yomu
 import Yomu.Core
 
@@ -25,7 +26,7 @@ Popup {
         radius: 14
         color: Theme.dark ? "#3A3A3C" : "#FFFFFF"
         border.width: 1
-        border.color: Theme.separator
+        border.color: Theme.withAlpha(Kirigami.Theme.textColor, 0.12)
     }
 
     onClosed: {
@@ -69,14 +70,14 @@ Popup {
         implicitHeight: 34
         implicitWidth: tbRow.implicitWidth + 18
         hoverEnabled: true
-        background: Rectangle { radius: 9; color: tb.down ? Theme.pressed : (tb.hovered ? Theme.hover : "transparent") }
+        background: Rectangle { radius: 9; color: tb.down ? Theme.withAlpha(Kirigami.Theme.textColor, 0.13) : (tb.hovered ? Theme.withAlpha(Kirigami.Theme.textColor, 0.07) : "transparent") }
         contentItem: Item {
             RowLayout {
                 id: tbRow
                 anchors.centerIn: parent
                 spacing: 6
-                Icon { name: tb.iconName; size: 16; color: tb.iconName === "trash" ? Theme.danger : Theme.text }
-                Label { text: tb.text; color: tb.iconName === "trash" ? Theme.danger : Theme.text }
+                Icon { name: tb.iconName; size: 16; color: tb.iconName === "trash" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor }
+                Label { text: tb.text; color: tb.iconName === "trash" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor }
             }
         }
     }
@@ -111,13 +112,13 @@ Popup {
                         color: Theme.highlightColors[dot.modelData]
                         border.width: menu.currentColor === dot.modelData ? 3 : 0
                         border.color: Theme.dark ? "white" : "#1D1D1F"
-                        Behavior on width { NumberAnimation { duration: Theme.animationFast } }
+                        Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration } }
                     }
                 }
             }
         }
 
-        Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.separator }
+        Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 22; color: Theme.withAlpha(Kirigami.Theme.textColor, 0.12) }
 
         ToolButtonText {
             iconName: "note"
