@@ -12,10 +12,12 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/src" "$IMAGE" bash -euo pip
   cmake -S . -B build-deb -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr $*
   ninja -C build-deb
   (cd build-deb && ctest --output-on-failure)
+  rm -f build-deb/yomu_*_amd64.deb
   (cd build-deb && cpack -G DEB)
 "
 
 mkdir -p dist
+rm -f dist/yomu_*_amd64.deb
 cp build-deb/yomu_*_amd64.deb dist/
 echo "Package: $(ls dist/yomu_*_amd64.deb)"
 echo "Install with: sudo apt install ./$(ls dist/yomu_*_amd64.deb)"

@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 project(yomu
     VERSION 0.1.0
     DESCRIPTION "A beautiful EPUB reader with Google Drive sync"
-    HOMEPAGE_URL "https://github.com/yomu-reader/yomu"
+    HOMEPAGE_URL "https://github.com/twobwithkatt/Yomu"
     LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -39,6 +39,8 @@ if(YOMU_BUILD_TESTS)
 endif()
 
 # ---- Debian package (cpack -G DEB) -------------------------------------------
+set(YOMU_VERSION_SUFFIX "" CACHE STRING "Appended to the package version, e.g. ~git20261207.abc1234 for CI builds")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}${YOMU_VERSION_SUFFIX}")
 set(CPACK_PACKAGE_NAME "yomu")
 set(CPACK_PACKAGE_VENDOR "Yomu")
 set(CPACK_PACKAGE_CONTACT "Yomu maintainers <yomu@localhost>")

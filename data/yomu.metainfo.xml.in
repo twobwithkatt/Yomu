@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>@YOMU_APP_ID@</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-or-later</project_license>
+  <project_license>MIT</project_license>
   <name>Yomu</name>
   <summary>Read EPUB books and sync your progress with Google Drive</summary>
   <summary xml:lang="vi">Đọc sách EPUB và đồng bộ tiến trình đọc qua Google Drive</summary>

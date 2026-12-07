@@ -1,0 +1,150 @@
+name: Build
+
+# - Pull requests: build + unit tests.
+# - Push to main: build + tests, then publish the .deb to the rolling "nightly" pre-release.
+# - Push a tag v*: build + tests, then publish the .deb to a release named after the tag.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deb:
+    name: Ubuntu 24.04 .deb
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "suffix=" >> "$GITHUB_OUTPUT"
+          else
+            echo "suffix=~git$(date -u +%Y%m%d).$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Same Docker image and script as local builds (scripts/build-deb.sh):
+      # configures, builds, runs ctest, then packages with CPack.
+      - name: Build, test and package
+        env:
+          # Optional repository secrets: bake a Google OAuth "Desktop app" client into the build
+          # so users only press "Sign in". Leave unset to configure it in the app's Settings.
+          GOOGLE_CLIENT_ID: ${{ secrets.YOMU_GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.YOMU_GOOGLE_CLIENT_SECRET }}
+        run: |
+          args=(-DYOMU_VERSION_SUFFIX=${{ steps.version.outputs.suffix }})
+          if [[ -n "$GOOGLE_CLIENT_ID" ]]; then
+            args+=(-DYOMU_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" -DYOMU_GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET")
+          fi
+          scripts/build-deb.sh "${args[@]}"
+          ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomu-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak (KDE 6.10 runtime)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Cache flatpak-builder state
+        uses: actions/cache@v4
+        with:
+          path: .flatpak-builder
+          key: flatpak-builder-${{ hashFiles('packaging/flatpak/*.yml') }}-${{ github.sha }}
+          restore-keys: flatpak-builder-${{ hashFiles('packaging/flatpak/*.yml') }}-
+
+      # Downloads the KDE SDK + Qt WebEngine BaseApp from Flathub, builds QtKeychain and Yomu,
+      # runs the unit tests inside the sandbox and exports a single-file bundle.
+      - name: Build, test and bundle
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.YOMU_GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.YOMU_GOOGLE_CLIENT_SECRET }}
+        run: |
+          manifest=packaging/flatpak/io.github.yomu_reader.Yomu.yml
+          if [[ -n "$GOOGLE_CLIENT_ID" ]]; then
+            # Bake the OAuth client into this CI copy of the manifest only.
+            sed -i "s|      # - -DYOMU_GOOGLE_CLIENT_ID=.*|      - -DYOMU_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}|; s|      # - -DYOMU_GOOGLE_CLIENT_SECRET=.*|      - -DYOMU_GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}|" "$manifest"
+          fi
+          flatpak-builder --user --install-deps-from=flathub --force-clean \
+            --repo=repo --state-dir=.flatpak-builder build-flatpak "$manifest"
+          mkdir -p dist
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo dist/yomu.flatpak io.github.yomu_reader.Yomu
+          ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomu-flatpak
+          path: dist/yomu.flatpak
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [deb, flatpak]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish nightly pre-release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          deb=$(basename dist/*.deb)
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly dist/*.deb dist/yomu.flatpak \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Nightly ($(git rev-parse --short HEAD))" \
+            --notes "Automatic build of \`main\` at ${GITHUB_SHA}.
+
+          **Ubuntu 24.04** (native, system Qt 6.4):
+          \`\`\`
+          sudo apt install ./${deb}
+          \`\`\`
+
+          **Flatpak** (any distribution; KDE 6.10 runtime, Breeze style on Plasma):
+          \`\`\`
+          flatpak install --user yomu.flatpak
+          \`\`\`"
+
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.deb dist/yomu.flatpak --clobber
+          else
+            gh release create "$tag" dist/*.deb dist/yomu.flatpak --title "Yomu ${tag#v}" --generate-notes
+          fi
