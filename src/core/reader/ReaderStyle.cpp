@@ -112,18 +112,49 @@ int verticalMargin(const ReaderStyle &style, int viewportHeight)
     return qMax(24, int(std::lround(viewportHeight * factors[m])));
 }
 
+int columnGap(int viewportWidth)
+{
+    return qBound(48, int(std::lround(viewportWidth * 0.045)), 110);
+}
+
 bool useTwoColumns(const ReaderStyle &style, int viewportWidth, int viewportHeight)
 {
-    switch (style.layout) {
+    const ReaderStyle s = style.clamped();
+    // Width each page of a spread would get, in multiples of the font size.
+    const double column = (viewportWidth - 2.0 * horizontalMargin(s, viewportWidth) - columnGap(viewportWidth)) / 2.0;
+    const double ems = column / s.fontSize;
+    switch (s.layout) {
     case ReaderStyle::Layout::Single:
         return false;
     case ReaderStyle::Layout::Double:
-        return viewportWidth >= 600;
+        return ems >= 12.0; // forced, unless pages become absurdly narrow
     case ReaderStyle::Layout::Auto:
         break;
     }
-    // A spread only when each page still gets a comfortable measure (~ 45em).
-    return viewportWidth >= 1100 && viewportWidth > viewportHeight * 1.15;
+    // A spread only on landscape windows where each page keeps a comfortable measure:
+    // larger text therefore falls back to a single column.
+    return viewportWidth >= 1100 && viewportWidth > viewportHeight * 1.15 && ems >= 30.0;
+}
+
+PageLayout pageLayout(const ReaderStyle &style, int viewportWidth, int viewportHeight)
+{
+    const ReaderStyle s = style.clamped();
+    PageLayout l;
+    l.twoColumns = useTwoColumns(s, viewportWidth, viewportHeight);
+    l.marginY = verticalMargin(s, viewportHeight);
+    const int outer = horizontalMargin(s, viewportWidth);
+    if (l.twoColumns) {
+        // CSS columns force "gap == 2 x in-page margin"; keep the gap moderate and
+        // put the rest of the outer margin outside the web view.
+        l.marginX = columnGap(viewportWidth) / 2;
+        l.sidePadding = qMax(0, outer - l.marginX);
+    } else {
+        l.marginX = outer;
+        // Cap the line length (~ 40em, about 70-80 characters) on wide windows.
+        const int measure = int(std::lround(s.fontSize * 40.0));
+        l.sidePadding = qMax(0, (viewportWidth - 2 * outer - measure) / 2);
+    }
+    return l;
 }
 
 QString sanitizeFontFamily(const QString &family)
@@ -143,9 +174,10 @@ QString buildReaderCss(const ReaderStyle &input, int viewportWidth, int viewport
 {
     const ReaderStyle s = input.clamped();
     const ReaderTheme t = themeById(s.themeId).value_or(builtInThemes().first());
-    const int mx = horizontalMargin(s, viewportWidth);
-    const int my = verticalMargin(s, viewportHeight);
-    const bool two = useTwoColumns(s, viewportWidth, viewportHeight);
+    const PageLayout layout = pageLayout(s, viewportWidth, viewportHeight);
+    const int mx = layout.marginX;
+    const int my = layout.marginY;
+    const bool two = layout.twoColumns;
 
     QString out;
     out += QStringLiteral(":root{--yomu-bg:%1;--yomu-fg:%2;--yomu-link:%3;--yomu-margin-x:%4px;--yomu-margin-y:%5px;"

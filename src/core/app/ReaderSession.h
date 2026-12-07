@@ -55,6 +55,8 @@ class ReaderSession : public QObject
     Q_PROPERTY(QString searchQuery READ searchQuery NOTIFY searchResultsChanged)
     Q_PROPERTY(QVariantMap selection READ selection NOTIFY selectionChanged)
     Q_PROPERTY(QString userCss READ userCss NOTIFY styleChanged)
+    /// Page-colored space the view keeps left/right of the web page (see PageLayout).
+    Q_PROPERTY(int sidePadding READ sidePadding NOTIFY sidePaddingChanged)
     /// Newer position synced from another device: {percent, device, chapter, spine, offset}; empty if none.
     Q_PROPERTY(QVariantMap remotePosition READ remotePosition NOTIFY remotePositionChanged)
     Q_PROPERTY(int viewportWidth READ viewportWidth WRITE setViewportWidth NOTIFY viewportChanged)
@@ -94,6 +96,7 @@ public:
     QString searchQuery() const { return m_searchQuery; }
     QVariantMap selection() const { return m_selection; }
     QString userCss() const { return m_userCss; }
+    int sidePadding() const { return m_sidePadding; }
     QVariantMap remotePosition() const { return m_remotePosition; }
     int viewportWidth() const { return m_viewportWidth; }
     void setViewportWidth(int w);
@@ -172,6 +175,7 @@ Q_SIGNALS:
     void selectionChanged();
     void styleChanged();
     void viewportChanged();
+    void sidePaddingChanged();
     void remotePositionChanged();
 
     /// The view must load this URL (a new spine document).
@@ -233,6 +237,7 @@ private:
     QString m_searchQuery;
     QVariantMap m_selection;
     QString m_userCss;
+    int m_sidePadding = 0;
     int m_viewportWidth = 1000;
     int m_viewportHeight = 800;
     QTimer m_saveTimer;

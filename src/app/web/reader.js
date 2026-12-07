@@ -292,6 +292,20 @@
         applyTarget(target);
     };
 
+    /** Forces a new compositor frame (used when the window is shown again). */
+    yomu.repaint = function () {
+        const el = scroller();
+        const x = el.scrollLeft;
+        document.documentElement.classList.toggle('yomu-repaint');
+        requestAnimationFrame(() => {
+            el.scrollLeft = x + 1;
+            requestAnimationFrame(() => {
+                el.scrollLeft = x;
+                document.documentElement.classList.toggle('yomu-repaint');
+            });
+        });
+    };
+
     yomu.setAnimation = function (on) {
         animate = !!on;
     };

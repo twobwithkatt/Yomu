@@ -337,6 +337,9 @@ private Q_SLOTS:
         QCOMPARE(ContentRegistry::instance().userCss(), s->userCss());
         s->setViewportWidth(1600);
         s->setViewportHeight(900);
+        QVERIFY(s->userCss().contains(QStringLiteral("--yomu-columns:1"))); // 30px text: one column
+        QVERIFY(s->sidePadding() > 0);                                       // with a capped measure
+        env.settings->setFontSize(19);
         QVERIFY(s->userCss().contains(QStringLiteral("--yomu-columns:2")));
         env.settings->setPageAnimation(false);
         QVERIFY(commands.last().at(0).toString().contains(QStringLiteral("setAnimation(false)")));

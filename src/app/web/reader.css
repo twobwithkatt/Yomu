@@ -63,3 +63,6 @@ a {
 }
 
 #yomu-end { display: inline-block; width: 1px; height: 1px; }
+
+/* Toggled by yomu.repaint() to force a fresh frame. */
+html.yomu-repaint body { outline: 1px solid transparent; }

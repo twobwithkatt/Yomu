@@ -54,8 +54,9 @@ Kirigami.Page {
         library: App.library
         settings: App.settings
         sync: App.sync
-        viewportWidth: Math.round(view.width)
-        viewportHeight: Math.round(view.height)
+        // The whole reading area; the web view is narrower by 2 x sidePadding.
+        viewportWidth: Math.round(page.width)
+        viewportHeight: Math.round(page.height)
 
         onChapterRequested: (url) => {
             loadingCover.visible = true
@@ -92,6 +93,19 @@ Kirigami.Page {
         page.closeRequested()
     }
 
+    // Chromium stops producing frames while the window is hidden/occluded and may show
+    // a black page when it comes back until something changes: nudge a repaint.
+    function repaintPage() { view.runJavaScript("window.yomu && yomu.repaint && yomu.repaint();") }
+    Connections {
+        target: page.Window.window
+        function onActiveChanged() { if (page.Window.window.active) page.repaintPage() }
+        function onVisibilityChanged() { page.repaintPage() }
+    }
+    Connections {
+        target: Qt.application
+        function onStateChanged() { if (Qt.application.state === Qt.ApplicationActive) page.repaintPage() }
+    }
+
     WebChannel {
         id: channel
         registeredObjects: [session]
@@ -100,6 +114,8 @@ Kirigami.Page {
     WebEngineView {
         id: view
         anchors.fill: parent
+        anchors.leftMargin: session.sidePadding
+        anchors.rightMargin: session.sidePadding
         webChannel: channel
         backgroundColor: page.pageColor
         focus: true

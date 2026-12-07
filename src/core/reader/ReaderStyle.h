@@ -52,13 +52,25 @@ struct ReaderStyle {
 int horizontalMargin(const ReaderStyle &style, int viewportWidth);
 /// Vertical page margin in CSS px for a viewport height.
 int verticalMargin(const ReaderStyle &style, int viewportHeight);
-/// Whether the viewport shows a two-page spread.
+/// Gap between the two pages of a spread (CSS px).
+int columnGap(int viewportWidth);
+/// Whether the viewport shows a two-page spread (Auto: landscape and each page >= 30em).
 bool useTwoColumns(const ReaderStyle &style, int viewportWidth, int viewportHeight);
+
+/// Geometry of the reading area for a reader window of the given size.
+struct PageLayout {
+    bool twoColumns = false;
+    int marginX = 0;      ///< horizontal margin inside the page (half the column gap for spreads)
+    int marginY = 0;
+    int sidePadding = 0;  ///< extra page-colored space left/right of the web view
+};
+PageLayout pageLayout(const ReaderStyle &style, int viewportWidth, int viewportHeight);
 
 /// Makes a font family name safe to embed in CSS ("" if nothing remains).
 QString sanitizeFontFamily(const QString &family);
 
-/// User stylesheet injected after the book's own CSS.
+/// User stylesheet injected after the book's own CSS. Sizes are those of the whole
+/// reader area; the web view itself is narrower by 2 x PageLayout::sidePadding.
 QString buildReaderCss(const ReaderStyle &style, int viewportWidth, int viewportHeight);
 
 } // namespace yomu

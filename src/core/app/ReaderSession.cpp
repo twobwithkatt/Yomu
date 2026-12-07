@@ -130,7 +130,13 @@ void ReaderSession::updateStyle()
 {
     if (!m_settings)
         return;
-    const QString css = buildReaderCss(m_settings->readerStyle(), m_viewportWidth, m_viewportHeight);
+    const ReaderStyle style = m_settings->readerStyle();
+    const int padding = pageLayout(style, m_viewportWidth, m_viewportHeight).sidePadding;
+    if (padding != m_sidePadding) {
+        m_sidePadding = padding;
+        Q_EMIT sidePaddingChanged();
+    }
+    const QString css = buildReaderCss(style, m_viewportWidth, m_viewportHeight);
     if (css == m_userCss)
         return;
     m_userCss = css;

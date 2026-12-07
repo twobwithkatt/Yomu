@@ -100,6 +100,46 @@ private Q_SLOTS:
         QVERIFY(!useTwoColumns(s, 500, 1000));
     }
 
+    void largeTextFallsBackToOneColumn()
+    {
+        ReaderStyle s;
+        QVERIFY(useTwoColumns(s, 1860, 1100));
+        s.fontSize = 32;
+        QVERIFY(!useTwoColumns(s, 1860, 1100)); // each page would be < 30em
+        s.fontSize = 44;
+        s.layout = ReaderStyle::Layout::Double;
+        QVERIFY(useTwoColumns(s, 1860, 1100));  // forced spread allowed down to 12em
+        QVERIFY(!useTwoColumns(s, 900, 1100));
+    }
+
+    void spreadGapIsModerate()
+    {
+        // Wide margin on a large screen: the gap stays moderate, the rest goes outside.
+        ReaderStyle s;
+        s.margin = 2;
+        const PageLayout l = pageLayout(s, 1860, 1100);
+        QVERIFY(l.twoColumns);
+        QCOMPARE(l.marginX * 2, columnGap(1860));
+        QVERIFY(columnGap(1860) <= 110);
+        QCOMPARE(l.marginX + l.sidePadding, horizontalMargin(s, 1860)); // outer margin preserved
+        QVERIFY(buildReaderCss(s, 1860, 1100).contains(QStringLiteral("--yomu-margin-x:%1px").arg(l.marginX)));
+        QCOMPARE(columnGap(400), 48);
+        QCOMPARE(columnGap(5000), 110);
+    }
+
+    void singleColumnLineLengthIsCapped()
+    {
+        ReaderStyle s;
+        s.layout = ReaderStyle::Layout::Single;
+        const PageLayout wide = pageLayout(s, 1860, 1100);
+        QVERIFY(!wide.twoColumns);
+        const int column = 1860 - 2 * wide.sidePadding - 2 * wide.marginX;
+        QVERIFY(qAbs(column - int(s.fontSize * 40)) <= 1);
+        const PageLayout narrow = pageLayout(s, 700, 900);
+        QCOMPARE(narrow.sidePadding, 0);
+        QCOMPARE(narrow.marginX, horizontalMargin(s, 700));
+    }
+
     void cssOriginalTheme()
     {
         ReaderStyle s;
@@ -120,14 +160,14 @@ private Q_SLOTS:
         ReaderStyle s;
         s.themeId = QStringLiteral("night");
         s.fontFamily = QStringLiteral("Literata");
-        s.fontSize = 24.5;
+        s.fontSize = 20.5;
         s.lineHeight = 1.7;
         s.justify = false;
         s.hyphenate = false;
         s.boldText = true;
         const QString css = buildReaderCss(s, 1600, 900);
         QVERIFY(css.contains(QStringLiteral("font-family:\"Literata\" !important")));
-        QVERIFY(css.contains(QStringLiteral("font-size:24.5px !important")));
+        QVERIFY(css.contains(QStringLiteral("font-size:20.5px !important")));
         QVERIFY(css.contains(QStringLiteral("line-height:1.7 !important")));
         QVERIFY(css.contains(QStringLiteral("--yomu-columns:2")));
         QVERIFY(css.contains(QStringLiteral("color:#e3e3e8 !important")));
