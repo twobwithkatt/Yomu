@@ -9,11 +9,14 @@ import Yomu.Core
 Kirigami.ScrollablePage {
     id: page
     title: qsTr("Reading Now")
+    padding: Kirigami.Units.gridUnit * 1.5
+    background: Rectangle { color: Theme.canvas }
 
     actions: [
         Kirigami.Action {
             text: qsTr("Import EPUB Files…")
-            icon.source: Theme.icon("import")
+            icon.name: "document-import"
+            icon.color: Kirigami.Theme.textColor
             displayHint: Kirigami.DisplayHint.KeepVisible
             onTriggered: applicationWindow().importBooks()
         }
@@ -34,21 +37,27 @@ Kirigami.ScrollablePage {
         function onModelReset() { page.refreshCurrent() }
     }
 
-    Kirigami.PlaceholderMessage {
+    LibraryEmptyState {
         parent: page
         anchors.centerIn: parent
-        width: parent.width - Kirigami.Units.gridUnit * 4
+        width: Math.min(parent.width - Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 29)
         visible: App.library.model.count === 0
-        icon.source: Theme.icon("book-open")
-        text: qsTr("Your library is empty")
-        explanation: App.auth.signedIn
-                     ? qsTr("Choose the Google Drive folder that holds your EPUB books, or import files from this computer.")
-                     : qsTr("Connect Google Drive to read the EPUB books in a shared folder and sync your progress, or import files from this computer.")
-        helpfulAction: Kirigami.Action {
-            text: App.auth.signedIn ? qsTr("Choose Drive Folder") : qsTr("Connect Google Drive")
-            icon.source: Theme.icon("drive")
-            onTriggered: applicationWindow().showSection("settings")
-        }
+        iconName: "book-open"
+        title: qsTr("Your library is empty")
+        description: qsTr("Import an EPUB to start reading, or connect Google Drive to sync your library.")
+        actions: [
+            LibraryButton {
+                primary: true
+                iconName: "import"
+                text: qsTr("Import EPUB Files…")
+                onClicked: applicationWindow().importBooks()
+            },
+            LibraryButton {
+                iconName: "drive"
+                text: App.auth.signedIn ? qsTr("Choose Drive Folder") : qsTr("Connect Google Drive")
+                onClicked: applicationWindow().showSection("settings")
+            }
+        ]
     }
 
     ColumnLayout {
@@ -57,18 +66,27 @@ Kirigami.ScrollablePage {
 
         QQC2.Label {
             text: new Date().toLocaleDateString(Qt.locale(App.language === "vi" ? "vi_VN" : "en_US"), "dddd, d MMMM")
-            color: Kirigami.Theme.disabledTextColor
+            color: Theme.secondary
         }
 
         // ---- Continue reading ----
         Kirigami.AbstractCard {
+            id: continueCard
             visible: page.current !== null
             Layout.fillWidth: true
-            showClickFeedback: true
-            onClicked: applicationWindow().openBook(page.current.key)
+            padding: Kirigami.Units.largeSpacing
+            onClicked: if (page.current) applicationWindow().openBook(page.current.key)
+            background: Rectangle {
+                radius: 16
+                color: continueCard.hovered ? Theme.accentSurface : Theme.surface
+                border.width: continueCard.visualFocus ? 2 : 1
+                border.color: continueCard.visualFocus ? Theme.accent : Theme.divider
+            }
 
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.gridUnit * 1.5
+            contentItem: GridLayout {
+                columns: width < Kirigami.Units.gridUnit * 29 ? 1 : 2
+                columnSpacing: Kirigami.Units.gridUnit * 1.5
+                rowSpacing: Kirigami.Units.largeSpacing
 
                 BookCover {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 8
@@ -86,11 +104,12 @@ Kirigami.ScrollablePage {
                     spacing: Kirigami.Units.smallSpacing
                     QQC2.Label {
                         text: qsTr("Continue reading")
-                        color: Kirigami.Theme.highlightColor
+                        color: Theme.accent
                         font.weight: Font.DemiBold
                     }
                     QQC2.Label {
                         Layout.fillWidth: true
+                        color: Theme.ink
                         font.family: Theme.serifFamily
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.9
                         font.weight: Font.DemiBold
@@ -102,7 +121,7 @@ Kirigami.ScrollablePage {
                     QQC2.Label {
                         Layout.fillWidth: true
                         text: page.current ? page.current.author : ""
-                        color: Kirigami.Theme.disabledTextColor
+                        color: Theme.secondary
                         elide: Text.ElideRight
                     }
                     RowLayout {
@@ -113,25 +132,29 @@ Kirigami.ScrollablePage {
                         ReadingProgress {
                             Layout.fillWidth: true
                             value: page.current ? page.current.percent : 0
+                            fillColor: Theme.accent
                         }
                         QQC2.Label {
                             text: page.current ? qsTr("%1% read").arg(Math.round(page.current.percent * 100)) : ""
-                            color: Kirigami.Theme.disabledTextColor
+                            color: Theme.secondary
                         }
                     }
-                    RowLayout {
+                    GridLayout {
+                        Layout.fillWidth: true
                         Layout.topMargin: Kirigami.Units.largeSpacing
-                        spacing: Kirigami.Units.smallSpacing
-                        QQC2.Button {
+                        columns: width < Kirigami.Units.gridUnit * 21 ? 1 : 2
+                        columnSpacing: Kirigami.Units.smallSpacing
+                        rowSpacing: Kirigami.Units.smallSpacing
+                        LibraryButton {
                             text: qsTr("Continue Reading")
-                            icon.source: Theme.icon("book-open")
-                            highlighted: true
+                            iconName: "book-open"
+                            primary: true
                             onClicked: applicationWindow().openBook(page.current.key)
                         }
-                        QQC2.Button {
+                        LibraryButton {
                             visible: page.current !== null && !page.current.downloaded
                             text: qsTr("Download")
-                            icon.source: Theme.icon("cloud-download")
+                            iconName: "cloud-download"
                             onClicked: App.library.download(page.current.key)
                         }
                     }

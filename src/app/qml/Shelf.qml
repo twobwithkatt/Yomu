@@ -16,6 +16,9 @@ ColumnLayout {
         Kirigami.Heading {
             Layout.fillWidth: true
             level: 2
+            color: Theme.ink
+            font.family: Theme.serifFamily
+            font.weight: Font.DemiBold
             text: shelf.title
         }
         IconButton {

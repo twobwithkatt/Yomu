@@ -132,7 +132,7 @@ Drawer {
             Layout.margins: Kirigami.Units.gridUnit
             Layout.bottomMargin: Kirigami.Units.gridUnit * 4
             visible: drawer.session.searchQuery.length > 0 && results.count === 0
-            icon.source: Theme.icon("search")
+            icon.name: "edit-find"
             text: qsTr("No matches")
             explanation: qsTr("Try a different word. Accents are optional: “tieng viet” finds “tiếng Việt”.")
         }

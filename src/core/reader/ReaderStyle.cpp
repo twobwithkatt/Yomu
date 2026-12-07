@@ -25,19 +25,19 @@ QList<ReaderTheme> builtInThemes()
     // Colors are tuned for long-form reading; contrast ratios are >= 7:1
     // except the deliberately soft "Quiet" theme (>= 4.5:1).
     return {
-        {QStringLiteral("original"), QStringLiteral("Original"), rgb(0xFFFFFF), rgb(0x1D1D1F), rgb(0x86868B),
+        {QStringLiteral("original"), QStringLiteral("Original"), rgb(0xFFFFFF), rgb(0x1D1D1F), rgb(0x66666B),
          rgb(0x0A63C9), false, false},
-        {QStringLiteral("paper"), QStringLiteral("Paper"), rgb(0xF8F1E3), rgb(0x4F3B28), rgb(0x9C8A74),
+        {QStringLiteral("paper"), QStringLiteral("Paper"), rgb(0xF8F1E3), rgb(0x4F3B28), rgb(0x725F4B),
          rgb(0x8A4B12), false, true},
-        {QStringLiteral("calm"), QStringLiteral("Calm"), rgb(0xEFE3CE), rgb(0x38291A), rgb(0x8E7B63),
+        {QStringLiteral("calm"), QStringLiteral("Calm"), rgb(0xEFE3CE), rgb(0x38291A), rgb(0x6D5A44),
          rgb(0x7A3F0E), false, true},
-        {QStringLiteral("focus"), QStringLiteral("Focus"), rgb(0xFFFCF4), rgb(0x111111), rgb(0x8A8578),
+        {QStringLiteral("focus"), QStringLiteral("Focus"), rgb(0xFFFCF4), rgb(0x111111), rgb(0x666157),
          rgb(0x1F5FAD), false, true},
-        {QStringLiteral("quiet"), QStringLiteral("Quiet"), rgb(0x4A4A4E), rgb(0xD5D5D7), rgb(0xA3A3A8),
+        {QStringLiteral("quiet"), QStringLiteral("Quiet"), rgb(0x4A4A4E), rgb(0xD5D5D7), rgb(0xC8C8CC),
          rgb(0xA9CBFF), true, true},
-        {QStringLiteral("night"), QStringLiteral("Night"), rgb(0x1C1C1E), rgb(0xE3E3E8), rgb(0x8E8E93),
+        {QStringLiteral("night"), QStringLiteral("Night"), rgb(0x1C1C1E), rgb(0xE3E3E8), rgb(0xA8A8AE),
          rgb(0x6FB1FF), true, true},
-        {QStringLiteral("oled"), QStringLiteral("Black"), rgb(0x000000), rgb(0xC9C9CE), rgb(0x7C7C80),
+        {QStringLiteral("oled"), QStringLiteral("Black"), rgb(0x000000), rgb(0xC9C9CE), rgb(0x929297),
          rgb(0x6FB1FF), true, true},
     };
 }

@@ -19,6 +19,7 @@ Kirigami.ApplicationWindow {
     property string section: ""
     property string pendingOpenKey
 
+    pageStack.globalToolBar.preferredHeight: Kirigami.Units.gridUnit * 3
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
     pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.NoNavigationButtons
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
@@ -140,7 +141,7 @@ Kirigami.ApplicationWindow {
         Kirigami.PlaceholderMessage {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.gridUnit * 4
-            icon.source: Theme.icon("import")
+            icon.name: "document-import"
             text: qsTr("Drop EPUB files to add them to your library")
         }
     }

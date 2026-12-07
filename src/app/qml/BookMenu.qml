@@ -18,12 +18,14 @@ QQC2.Menu {
 
     QQC2.MenuItem {
         text: menu.info.downloaded ? qsTr("Open") : qsTr("Download and Open")
-        icon.source: Theme.icon("book-open")
+        icon.name: "document-open"
+        icon.color: Kirigami.Theme.textColor
         onTriggered: applicationWindow().openBook(menu.bookKey)
     }
     QQC2.MenuItem {
         text: qsTr("Download")
-        icon.source: Theme.icon("cloud-download")
+        icon.name: "download"
+        icon.color: Kirigami.Theme.textColor
         visible: menu.info.downloaded !== true && menu.info.source === "drive"
         height: visible ? implicitHeight : 0
         onTriggered: App.library.download(menu.bookKey)
@@ -31,20 +33,23 @@ QQC2.Menu {
     QQC2.MenuSeparator {}
     QQC2.MenuItem {
         text: menu.info.status === "finished" ? qsTr("Mark as Unfinished") : qsTr("Mark as Finished")
-        icon.source: Theme.icon("check-circle")
+        icon.name: "emblem-checked"
+        icon.color: Kirigami.Theme.textColor
         onTriggered: App.library.setFinished(menu.bookKey, menu.info.status !== "finished")
     }
     QQC2.MenuSeparator {}
     QQC2.MenuItem {
         text: qsTr("Remove Download")
-        icon.source: Theme.icon("trash")
+        icon.name: "edit-delete"
+        icon.color: Kirigami.Theme.textColor
         visible: menu.info.downloaded === true && menu.info.source === "drive"
         height: visible ? implicitHeight : 0
         onTriggered: App.library.removeDownload(menu.bookKey)
     }
     QQC2.MenuItem {
         text: qsTr("Remove from Library")
-        icon.source: Theme.icon("trash")
+        icon.name: "edit-delete"
+        icon.color: Kirigami.Theme.textColor
         visible: menu.info.source === "local"
         height: visible ? implicitHeight : 0
         onTriggered: confirmRemove.open()

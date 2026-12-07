@@ -35,7 +35,6 @@
     "Cannot read %1": "Không đọc được %1",
     "Choose Drive Folder": "Chọn thư mục Drive",
     "Choose Library Folder": "Chọn thư mục thư viện",
-    "Choose the Google Drive folder that holds your EPUB books, or import files from this computer.": "Chọn thư mục Google Drive chứa sách EPUB của bạn, hoặc thêm tệp từ máy tính này.",
     "Client ID": "Client ID",
     "Client secret": "Client secret",
     "Close": "Đóng",
@@ -43,7 +42,6 @@
     "Collections": "Bộ sưu tập",
     "Connect a Google Drive folder or drop EPUB files here.": "Kết nối một thư mục Google Drive hoặc kéo thả tệp EPUB vào đây.",
     "Connect Google Drive": "Kết nối Google Drive",
-    "Connect Google Drive to read the EPUB books in a shared folder and sync your progress, or import files from this computer.": "Kết nối Google Drive để đọc sách EPUB trong một thư mục được chia sẻ và đồng bộ tiến trình đọc, hoặc thêm tệp từ máy tính này.",
     "Contents": "Mục lục",
     "Contents, bookmarks & highlights": "Mục lục, dấu trang & đánh dấu",
     "Continue Reading": "Đọc tiếp",
@@ -195,6 +193,7 @@
     "Yomu reads EPUB files from one Drive folder (yours or shared with you) and keeps reading progress, bookmarks and highlights in a private app folder in your Drive.": "Yomu đọc các tệp EPUB trong một thư mục Drive (của bạn hoặc được chia sẻ với bạn) và lưu tiến trình đọc, dấu trang, đánh dấu trong một thư mục ứng dụng riêng tư trên Drive của bạn.",
     "You were at %1% on “%2”": "Bạn đã đọc tới %1% trên “%2”",
     "Your Google session has expired. Please sign in again.": "Phiên đăng nhập Google đã hết hạn. Hãy đăng nhập lại.",
-    "Your library is empty": "Thư viện còn trống"
+    "Your library is empty": "Thư viện còn trống",
+    "Import an EPUB to start reading, or connect Google Drive to sync your library.": "Nhập sách EPUB để bắt đầu đọc hoặc kết nối Google Drive để đồng bộ thư viện."
   }
 }

@@ -18,6 +18,7 @@ Kirigami.ScrollablePage {
         "downloaded": qsTr("On This Device")
     })
     title: titles[filter] || qsTr("Library")
+    background: Rectangle { color: Theme.canvas }
 
     LibraryProxyModel {
         id: proxy
@@ -28,6 +29,8 @@ Kirigami.ScrollablePage {
     }
 
     header: QQC2.ToolBar {
+        padding: Kirigami.Units.largeSpacing
+        background: Rectangle { color: Theme.canvas }
         contentItem: RowLayout {
             spacing: Kirigami.Units.smallSpacing
             Kirigami.SearchField {
@@ -40,7 +43,7 @@ Kirigami.ScrollablePage {
             Item { Layout.fillWidth: true }
             QQC2.Label {
                 text: qsTr("%n book(s)", "", proxy.count)
-                color: Kirigami.Theme.disabledTextColor
+                color: Theme.secondary
             }
         }
     }
@@ -49,7 +52,8 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             id: sortAction
             text: qsTr("Sort")
-            icon.source: Theme.icon("sort")
+            icon.name: "view-sort-ascending"
+            icon.color: Kirigami.Theme.textColor
             Kirigami.Action { text: qsTr("Recently Read"); checkable: true; checked: App.settings.librarySort === "recent"; onTriggered: App.settings.librarySort = "recent" }
             Kirigami.Action { text: qsTr("Recently Added"); checkable: true; checked: App.settings.librarySort === "added"; onTriggered: App.settings.librarySort = "added" }
             Kirigami.Action { text: qsTr("Title"); checkable: true; checked: App.settings.librarySort === "title"; onTriggered: App.settings.librarySort = "title" }
@@ -58,7 +62,8 @@ Kirigami.ScrollablePage {
         },
         Kirigami.Action {
             text: qsTr("Refresh from Google Drive")
-            icon.source: Theme.icon("sync")
+            icon.name: "view-refresh"
+            icon.color: Kirigami.Theme.textColor
             visible: App.auth.signedIn && App.settings.driveFolderId.length > 0
             enabled: !App.library.refreshing
             onTriggered: {
@@ -68,7 +73,8 @@ Kirigami.ScrollablePage {
         },
         Kirigami.Action {
             text: qsTr("Import EPUB Files…")
-            icon.source: Theme.icon("plus")
+            icon.name: "list-add"
+            icon.color: Kirigami.Theme.textColor
             onTriggered: applicationWindow().importBooks()
         }
     ]
@@ -125,31 +131,33 @@ Kirigami.ScrollablePage {
         add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Kirigami.Units.longDuration } }
         displaced: Transition { NumberAnimation { properties: "x,y"; duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
-        Kirigami.PlaceholderMessage {
+        LibraryEmptyState {
             anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: proxy.count === 0 && searchField.text.length > 0
-            icon.source: Theme.icon("search")
-            text: qsTr("No results")
-            explanation: qsTr("No books match “%1”.").arg(searchField.text)
-        }
-
-        Kirigami.PlaceholderMessage {
-            anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.gridUnit * 4
-            visible: proxy.count === 0 && searchField.text.length === 0
-            icon.source: Theme.icon(page.filter === "finished" ? "check-circle" : "library")
-            text: App.library.model.count === 0 ? qsTr("No books yet") : qsTr("Nothing here")
-            explanation: App.library.model.count === 0
-                         ? qsTr("Connect a Google Drive folder or drop EPUB files here.")
+            width: Math.min(parent.width - Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 28)
+            visible: proxy.count === 0
+            iconName: searchField.text.length > 0 ? "search" : page.filter === "finished" ? "check-circle" : "library"
+            title: searchField.text.length > 0 ? qsTr("No results")
+                   : App.library.model.count === 0 ? qsTr("No books yet") : qsTr("Nothing here")
+            description: searchField.text.length > 0 ? qsTr("No books match “%1”.").arg(searchField.text)
+                         : App.library.model.count === 0 ? qsTr("Connect a Google Drive folder or drop EPUB files here.")
                          : qsTr("Books will appear here as you read them.")
-            helpfulAction: App.library.model.count === 0 ? setupAction : null
-            Kirigami.Action {
-                id: setupAction
-                text: qsTr("Set Up Google Drive")
-                icon.source: Theme.icon("drive")
-                onTriggered: applicationWindow().showSection("settings")
-            }
+            actions: [
+                LibraryButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: App.library.model.count === 0 && !searchField.text.length
+                    primary: true
+                    iconName: "import"
+                    text: qsTr("Import EPUB Files…")
+                    onClicked: applicationWindow().importBooks()
+                },
+                LibraryButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: App.library.model.count === 0 && !searchField.text.length
+                    iconName: "drive"
+                    text: qsTr("Set Up Google Drive")
+                    onClicked: applicationWindow().showSection("settings")
+                }
+            ]
         }
     }
 

@@ -10,6 +10,7 @@ import Yomu.Core
 FormCard.FormCardPage {
     id: page
     title: qsTr("Settings")
+    background: Rectangle { color: Theme.canvas }
 
     property real usedBytes: App.library.storageUsed()
     Connections {
@@ -69,7 +70,7 @@ FormCard.FormCardPage {
                 implicitHeight: Kirigami.Units.iconSizes.medium
                 name: App.auth.accountName
                 initialsMode: App.auth.signedIn ? Components.Avatar.InitialsMode.UseInitials : Components.Avatar.InitialsMode.UseIcon
-                iconSource: Theme.icon("drive")
+                iconSource: "folder-cloud"
             }
             trailing: RowLayout {
                 QQC2.BusyIndicator {
@@ -93,7 +94,8 @@ FormCard.FormCardPage {
                 QQC2.Button {
                     visible: App.auth.signedIn
                     text: qsTr("Sign Out")
-                    icon.source: Theme.icon("logout")
+                    icon.name: "system-log-out"
+                    icon.color: Kirigami.Theme.textColor
                     onClicked: App.auth.signOut()
                 }
             }
@@ -102,7 +104,8 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             text: qsTr("Library folder")
             description: App.settings.driveFolderName.length > 0 ? App.settings.driveFolderName : qsTr("No folder selected")
-            icon.source: Theme.icon("folder-shared")
+            icon.name: "folder-publicshare"
+            icon.color: Kirigami.Theme.textColor
             enabled: App.auth.signedIn
             onClicked: folderPicker.open()
         }
@@ -112,7 +115,8 @@ FormCard.FormCardPage {
             description: App.sync.syncing ? qsTr("Syncing…")
                          : (App.sync.lastError.length > 0 ? App.sync.lastError
                             : qsTr("Last synced %1").arg(App.formatRelativeTime(App.sync.lastSyncedAt)))
-            icon.source: Theme.icon("sync")
+            icon.name: "view-refresh"
+            icon.color: Kirigami.Theme.textColor
             enabled: App.auth.signedIn && !App.sync.syncing
             onClicked: {
                 App.sync.syncNow()
@@ -171,7 +175,8 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             text: qsTr("Reset text settings")
             description: qsTr("Font, size, spacing, margins and theme")
-            icon.source: Theme.icon("text-format")
+            icon.name: "format-text-bold"
+            icon.color: Kirigami.Theme.textColor
             onClicked: App.settings.resetReaderStyle()
         }
     }
@@ -182,7 +187,8 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             text: qsTr("Remove Downloads")
             description: qsTr("Downloaded books") + ": " + App.formatSize(page.usedBytes)
-            icon.source: Theme.icon("trash")
+            icon.name: "edit-delete"
+            icon.color: Kirigami.Theme.textColor
             onClicked: {
                 App.clearDownloads()
                 page.usedBytes = App.library.storageUsed()
@@ -215,7 +221,8 @@ FormCard.FormCardPage {
         FormCard.FormButtonDelegate {
             text: qsTr("Source code")
             description: "github.com/twobwithkatt/Yomu"
-            icon.source: Theme.icon("external")
+            icon.name: "external-link"
+            icon.color: Kirigami.Theme.textColor
             onClicked: App.openExternal("https://github.com/twobwithkatt/Yomu")
         }
     }

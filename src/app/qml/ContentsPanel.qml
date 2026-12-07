@@ -29,8 +29,9 @@ Drawer {
 
     readonly property color panelColor: darkPage ? Qt.lighter(pageColor, 1.25) : Qt.darker(pageColor, 1.025)
     readonly property color rowHover: darkPage ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.045)
-    readonly property color rowSelected: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.16)
+    readonly property color rowSelected: Qt.rgba(drawer.accent.r, drawer.accent.g, drawer.accent.b, 0.16)
 
+    readonly property color accent: darkPage ? "#FFC6A4" : "#963E1E"
     background: Rectangle { color: drawer.panelColor }
     Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.3) }
 
@@ -104,7 +105,7 @@ Drawer {
                     contentItem: Label {
                         text: parent.text
                         horizontalAlignment: Text.AlignHCenter
-                        color: tabs.currentIndex === index ? Kirigami.Theme.highlightColor : drawer.mutedInk
+                        color: tabs.currentIndex === index ? drawer.accent : drawer.mutedInk
                         font.weight: tabs.currentIndex === index ? Font.Bold : Font.Normal
                     }
                     background: Rectangle {
@@ -115,7 +116,7 @@ Drawer {
                             width: parent.width * 0.6
                             height: 2
                             radius: 1
-                            color: Kirigami.Theme.highlightColor
+                            color: drawer.accent
                             visible: tabs.currentIndex === index
                         }
                     }
@@ -151,7 +152,7 @@ Drawer {
                         Label {
                             Layout.fillWidth: true
                             text: modelData.title || qsTr("Section %1").arg(index + 1)
-                            color: index === drawer.session.currentTocIndex ? Kirigami.Theme.highlightColor : drawer.inkColor
+                            color: index === drawer.session.currentTocIndex ? drawer.accent : drawer.inkColor
                             font.weight: modelData.depth === 0 ? Font.DemiBold : Font.Normal
                             wrapMode: Text.Wrap
                             maximumLineCount: 2
@@ -224,7 +225,7 @@ Drawer {
                     anchors.centerIn: parent
                     width: parent.width - Kirigami.Units.gridUnit * 2
                     visible: bookmarkList.count === 0
-                    icon.source: Theme.icon("bookmark")
+                    icon.name: "bookmark-new"
                     text: qsTr("No bookmarks")
                     explanation: qsTr("Press Ctrl+D or the bookmark button to mark a page.")
                 }
@@ -306,7 +307,7 @@ Drawer {
                     anchors.centerIn: parent
                     width: parent.width - Kirigami.Units.gridUnit * 2
                     visible: hlList.count === 0
-                    icon.source: Theme.icon("highlighter")
+                    icon.name: "format-text-highlight"
                     text: qsTr("No highlights")
                     explanation: qsTr("Select text in the book to highlight it or add a note.")
                 }

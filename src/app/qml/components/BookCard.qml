@@ -90,6 +90,7 @@ Item {
         QQC2.Label {
             Layout.fillWidth: true
             text: card.title
+            color: Theme.ink
             font.weight: Font.DemiBold
             elide: Text.ElideRight
             maximumLineCount: 2
@@ -99,7 +100,7 @@ Item {
             Layout.fillWidth: true
             text: card.author
             visible: text.length > 0
-            color: Kirigami.Theme.disabledTextColor
+            color: Theme.secondary
             font: Kirigami.Theme.smallFont
             elide: Text.ElideRight
         }
@@ -111,20 +112,20 @@ Item {
             QQC2.Label {
                 visible: card.status === "reading"
                 text: Math.max(1, Math.round(card.percent * 100)) + "%"
-                color: Kirigami.Theme.disabledTextColor
+                color: Theme.secondary
                 font: Kirigami.Theme.smallFont
             }
             Rectangle {
                 visible: card.status === "unread" && card.downloaded
                 radius: Kirigami.Units.cornerRadius / 2
-                color: Kirigami.Theme.highlightColor
+                color: Theme.accentSurface
                 implicitWidth: newLabel.implicitWidth + Kirigami.Units.largeSpacing
                 implicitHeight: newLabel.implicitHeight + 2
                 QQC2.Label {
                     id: newLabel
                     anchors.centerIn: parent
                     text: qsTr("NEW")
-                    color: Kirigami.Theme.highlightedTextColor
+                    color: Theme.accent
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9
                     font.weight: Font.Bold
                     font.letterSpacing: 0.6
@@ -141,7 +142,7 @@ Item {
                 visible: !card.downloaded && !card.downloading
                 name: "cloud-download"
                 size: Kirigami.Units.iconSizes.small
-                color: Kirigami.Theme.disabledTextColor
+                color: Theme.secondary
                 QQC2.ToolTip.visible: cloudHover.hovered
                 QQC2.ToolTip.text: qsTr("In Google Drive — click to download")
                 HoverHandler { id: cloudHover }

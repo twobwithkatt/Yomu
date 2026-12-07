@@ -57,6 +57,6 @@ set(CPACK_DEBIAN_PACKAGE_SECTION "text")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # QML modules are loaded at runtime and not visible to dpkg-shlibdeps.
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
-    "qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript, qml6-module-qtquick-dialogs, qml6-module-qtwebengine, qml6-module-qtwebchannel, qml6-module-qtcore, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects, qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigamiaddons-formcard, qml6-module-org-kde-kirigamiaddons-components, qml6-module-org-kde-kirigamiaddons-delegates, kf6-breeze-icon-theme, libqt6sql6-sqlite, libqt6svg6, qt6-svg-plugins, qt6-qpa-plugins")
+    "qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript, qml6-module-qtquick-dialogs, qml6-module-qtwebengine, qml6-module-qtwebchannel, qml6-module-qtcore, qml6-module-qtquick-shapes, qml6-module-qtquick-effects, qml6-module-qt5compat-graphicaleffects, qml6-module-org-kde-kirigami, qml6-module-org-kde-desktop, qml6-module-org-kde-kirigamiaddons-formcard, qml6-module-org-kde-kirigamiaddons-components, qml6-module-org-kde-kirigamiaddons-delegates, kf6-breeze-icon-theme, libqt6sql6-sqlite, libqt6svg6, qt6-svg-plugins, qt6-qpa-plugins")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "kf6-breeze-icon-theme-rcc, fonts-noto-core")
 include(CPack)

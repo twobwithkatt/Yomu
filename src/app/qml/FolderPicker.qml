@@ -19,7 +19,8 @@ Kirigami.Dialog {
     customFooterActions: [
         Kirigami.Action {
             text: qsTr("Disconnect Folder")
-            icon.source: Theme.icon("close")
+            icon.name: "window-close"
+            icon.color: Kirigami.Theme.textColor
             visible: App.settings.driveFolderId.length > 0
             onTriggered: {
                 App.disconnectDriveFolder()
@@ -76,7 +77,8 @@ Kirigami.Dialog {
                     required property int index
                     width: ListView.view.width
                     text: modelData.name
-                    icon.source: Theme.icon(modelData.shared ? "folder-shared" : "folder")
+                    icon.name: modelData.shared ? "folder-publicshare" : "folder"
+                    icon.color: Kirigami.Theme.textColor
                     highlighted: modelData.id === App.settings.driveFolderId
                     onClicked: {
                         App.chooseDriveFolder(modelData.id, modelData.name)
@@ -98,7 +100,8 @@ Kirigami.Dialog {
                     anchors.centerIn: parent
                     width: parent.width - Kirigami.Units.gridUnit * 4
                     visible: !App.driveFoldersLoading && list.count === 0
-                    icon.source: Theme.icon("folder")
+                    icon.name: "folder"
+                    icon.color: Kirigami.Theme.textColor
                     text: qsTr("No folders found")
                 }
             }
@@ -124,7 +127,8 @@ Kirigami.Dialog {
                 }
                 QQC2.Button {
                     text: qsTr("Use Link")
-                    icon.source: Theme.icon("link")
+                    icon.name: "insert-link"
+                    icon.color: Kirigami.Theme.textColor
                     enabled: linkField.text.trim().length > 0
                     onClicked: App.useDriveFolderLink(linkField.text)
                 }

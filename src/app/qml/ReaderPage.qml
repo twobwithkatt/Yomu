@@ -24,6 +24,7 @@ Kirigami.Page {
     readonly property color inkColor: rt.foreground
     readonly property color mutedInk: rt.secondary
     readonly property bool darkPage: rt.dark
+    readonly property color chromeAccent: darkPage ? "#FFC6A4" : "#963E1E"
     // Bars take the page color (slightly tinted) so they belong to the reading theme.
     readonly property color chromeColor: Qt.tint(pageColor, darkPage ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.035))
     readonly property color chromeHover: Qt.rgba(inkColor.r, inkColor.g, inkColor.b, 0.08)
@@ -162,12 +163,14 @@ Kirigami.Page {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: session.status === "error"
-        icon.source: Theme.icon("info")
+        icon.name: "dialog-information"
+        icon.color: Kirigami.Theme.textColor
         text: qsTr("Can't open this book")
         explanation: session.errorString
         helpfulAction: Kirigami.Action {
             text: qsTr("Back to Library")
-            icon.source: Theme.icon("chevron-left")
+            icon.name: "go-previous"
+            icon.color: Kirigami.Theme.textColor
             onTriggered: page.closeRequested()
         }
     }
@@ -256,8 +259,8 @@ Kirigami.Page {
                         id: backRow
                         anchors.centerIn: parent
                         spacing: 4
-                        Icon { name: "chevron-left"; size: 20; color: Kirigami.Theme.highlightColor }
-                        Label { text: qsTr("Library"); color: Kirigami.Theme.highlightColor; font.weight: Font.DemiBold }
+                        Icon { name: "chevron-left"; size: 20; color: page.chromeAccent }
+                        Label { text: qsTr("Library"); color: page.chromeAccent; font.weight: Font.DemiBold }
                     }
                 }
             }
@@ -283,6 +286,7 @@ Kirigami.Page {
                 iconColor: page.inkColor
                 tip: qsTr("Themes & text")
                 checked: appearance.opened
+                activeIconColor: page.chromeAccent
                 onClicked: appearance.opened ? appearance.close() : appearance.open()
             }
             IconButton {
@@ -431,7 +435,7 @@ Kirigami.Page {
             id: bannerRow
             anchors.centerIn: parent
             spacing: 12
-            Icon { name: "sync"; size: 18; color: Kirigami.Theme.highlightColor }
+            Icon { name: "sync"; size: 18; color: page.chromeAccent }
             ColumnLayout {
                 spacing: 0
                 Label {

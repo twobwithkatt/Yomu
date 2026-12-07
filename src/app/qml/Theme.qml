@@ -3,12 +3,22 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import Yomu.Core
 
-// Yomu-specific design helpers. UI colors and metrics come from Kirigami.Theme / Kirigami.Units;
-// this only holds the reader themes, highlight colors, cover colors and bundled icons.
+// Shared colors and typography for the library, with separate paper themes for reading.
 QtObject {
     id: theme
 
-    readonly property bool dark: Kirigami.Theme.backgroundColor.hslLightness < 0.5
+    readonly property bool dark: App.settings.colorScheme === "dark"
+                                 || (App.settings.colorScheme === "system" && Kirigami.Theme.backgroundColor.hslLightness < 0.5)
+    readonly property color canvas: dark ? "#201D1B" : "#FBF8F3"
+    readonly property color sidebar: dark ? "#292420" : "#F1EBE3"
+    readonly property color surface: dark ? "#302A26" : "#FFFDF9"
+    readonly property color ink: dark ? "#F6ECE1" : "#281F1A"
+    readonly property color secondary: dark ? "#C9B8AA" : "#64564B"
+    readonly property color divider: dark ? "#4A4038" : "#DED1C5"
+    readonly property color accent: dark ? "#FFB286" : "#963E1E"
+    readonly property color accentSurface: dark ? "#482E22" : "#F8E2D3"
+    readonly property color primaryButton: dark ? "#FFB286" : "#963E1E"
+    readonly property color primaryButtonInk: dark ? "#392017" : "#FFF8F0"
     readonly property string serifFamily: "Noto Serif"
     readonly property real fontSize: Kirigami.Theme.defaultFont.pointSize > 0 ? Kirigami.Theme.defaultFont.pointSize : 10
     readonly property color shadow: dark ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.2)
@@ -31,7 +41,7 @@ QtObject {
         const s = seed || ""
         for (let i = 0; i < s.length; ++i)
             h = (h * 31 + s.charCodeAt(i)) % 360
-        return Qt.hsla(h / 360, 0.42, dark ? 0.32 : 0.42, 1)
+        return Qt.hsla(h / 360, 0.40, 0.25, 1)
     }
 
     function readerTheme(id) {
